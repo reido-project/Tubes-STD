@@ -1,0 +1,67 @@
+# ==========================================
+# Build & CMake Artifacts
+# ==========================================
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+Makefile
+
+# ==========================================
+# C / C++ Compiled Binaries & Object Files
+# ==========================================
+*.o
+*.obj
+*.lo
+*.ko
+*.elf
+*.ilk
+*.map
+*.exp
+*.gch
+*.pch
+*.lib
+*.a
+*.la
+*.lai
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.pdb
+*.idb
+
+# ==========================================
+# JetBrains CLion
+# ==========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ==========================================
+# Visual Studio Code (VSC)
+# ==========================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# ==========================================
+# OS & Temporary Files (Linux / macOS / Windows)
+# ==========================================
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
