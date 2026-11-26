@@ -18,6 +18,7 @@ struct Caster {
 
     uint hp;
     uint def;
+    uint magicEnergy;
     uint magicTypeIDs[3];
 };
 

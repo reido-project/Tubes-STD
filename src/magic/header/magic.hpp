@@ -22,7 +22,7 @@ struct MagicSpell {
     uint id = 1;
     uint magicTypeID;
     string name;
-    string target;
+    uint target;
     string description;
     uint proficiency = 1;
     uint cost;
