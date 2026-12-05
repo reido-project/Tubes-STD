@@ -1,5 +1,5 @@
-#ifndef STRUKDAT_MLL_HPP
-#define STRUKDAT_MLL_HPP
+#ifndef STRUKDAT_CASTER_MLL_HPP
+#define STRUKDAT_CASTER_MLL_HPP
 
 #include <iostream>
 #include "caster.hpp"
@@ -7,44 +7,51 @@
 
 using namespace std;
 
-typedef Caster &CasterInfo;
-typedef MagicSpell &spellInfo;
+typedef Caster CasterInfo;
+typedef MagicSpell CasterSpellInfo;
 
 typedef struct ElmCaster *casterAdr;
-typedef struct ElmMagicSpell *spellAdr;
+typedef struct ElmMagicSpellCaster *casterSpellAdr;
 
 struct ElmCaster {
     CasterInfo info;
     casterAdr next;
-    spellAdr spells;
+    casterSpellAdr spells;
 };
 
-struct ElmMagicSpell {
-    spellInfo info;
-    spellAdr next;
+struct ElmMagicSpellCaster {
+    CasterSpellInfo info;
+    casterSpellAdr next;
 };
 
 struct CasterList {
     casterAdr first;
 };
 
-typedef struct ElmCaster *casterAdr;
-
-casterAdr createCaster(const string &name, bool side, uint hp, uint def, uint magicEnergy);
+// Primitif List & Parent (Caster)
+void createCasterList(CasterList &L);
+casterAdr createCaster(const string &name, bool side, uint hp, uint def, uint magicEnergy, uint magicProficiency);
 void insertCaster(CasterList &L, casterAdr caster);
 casterAdr findCaster(const CasterList &L, uint id);
+void deleteCaster(CasterList &L, uint id);
 void printCaster(casterAdr caster);
 void printCaster(const CasterList &L, uint casterID);
 void printAllCasters(const CasterList &L);
 
-spellAdr createMagicSpell(uint magicTypeID, const string &name, uint target, const string &desc, uint proficiency, uint cost, uint dmg);
-void insertMagicSpell(const CasterList &L, spellAdr spell);
-spellAdr findMagicSpell(const CasterList &L, uint magicTypeID, uint magicSpellID);
-void printMagicSpell(casterAdr magicType, spellAdr magicSpell);
-void printMagicSpell(const CasterList &L, spellAdr magicSpell);
-void printAllMagicSpells(const CasterList &L);
+// Primitif Magic Type pada Caster (Maksimal 3)
+bool hasCasterMagicType(casterAdr caster, uint magicTypeID);
+bool addCasterMagicType(casterAdr caster, uint magicTypeID);
+bool removeCasterMagicType(casterAdr caster, uint magicTypeID);
 
-void printSet(casterAdr magicType);
-void printAll(const CasterList &L);
+// Primitif Child (MagicSpellCaster)
+casterSpellAdr createCasterSpell(const MagicSpell &spell);
+bool insertCasterSpell(casterAdr caster, casterSpellAdr spell);
+bool deleteCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
+void deleteCasterSpellsByType(casterAdr caster, uint magicTypeID);
+casterSpellAdr findCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
+uint countCasterSpells(casterAdr caster);
+void printCasterSpell(casterSpellAdr casterSpell);
+void printCasterSet(casterAdr caster);
+void printAllCasterSets(const CasterList &L);
 
-#endif //STRUKDAT_MLL_HPP
+#endif //STRUKDAT_CASTER_MLL_HPP

@@ -1,7 +1,3 @@
-//
-// Created by reido on 11/25/26.
-//
-
 #ifndef STRUKDAT_CASTER_HPP
 #define STRUKDAT_CASTER_HPP
 
@@ -11,18 +7,19 @@ using namespace std;
 
 typedef unsigned int uint; // Biar gabisa negatif nilainya.
 
+const uint MAX_CASTER_MAGIC_TYPES = 3;
+const uint MAX_CASTER_SPELLS = 11;
+
 struct Caster {
     uint id = 1;
     string name;
-    bool side; // 0 artinya player, 1 artinya enemy
-    uint hp;
-    uint def;
-    uint magicEnergy;
+    bool side = false; // false (0) = player, true (1) = enemy
+    uint hp = 0;
+    uint def = 0;
+    uint magicEnergy = 0;
     uint magicProficiency = 0;
-    uint magicTypeIDs[3] = {};
-    uint magicSpellTypeIDs[11] = {};
-    uint magicSpellIDs[11] = {};
+    uint magicTypeIDs[MAX_CASTER_MAGIC_TYPES] = {};
+    uint magicTypeCount = 0;
 };
 
 #endif //STRUKDAT_CASTER_HPP
-
