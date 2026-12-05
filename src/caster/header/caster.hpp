@@ -14,7 +14,7 @@ typedef unsigned int uint; // Biar gabisa negatif nilainya.
 struct Caster {
     uint id = 1;
     string name;
-    uint side; // 0 artinya player, 1 artinya enemy
+    bool isEnemy;
 
     uint hp;
     uint def;

@@ -5,8 +5,24 @@
 #ifndef STRUKDAT_COMBATMENU_HPP
 #define STRUKDAT_COMBATMENU_HPP
 
+#include <iostream>
 
-class combatMenu {
+using std::cout;
+using std::cin;
+using std::endl;
+
+class CombatMenu {
+private:
+    typedef unsigned int uint;
+    // field address first MLL caster <-> spell di sini.
+    uint playerID = 0;
+    uint enemyID = 0;
+
+public:
+    CombatMenu();
+    ~CombatMenu();
+
+    void showCombatMenu();
 };
 
 
