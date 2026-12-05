@@ -1,6 +1,6 @@
 #include "header/MLL.hpp"
 
-CasterAdr createCaster(const string &name, const uint side, const uint hp, const uint def, const uint magicEnergy) {
+casterAdr createCaster(const string &name, const uint side, const uint hp, const uint def, const uint magicEnergy) {
     Caster caster{
         .name = name,
         .side = side,
@@ -15,13 +15,13 @@ CasterAdr createCaster(const string &name, const uint side, const uint hp, const
     };
 }
 
-void insertCaster(CasterList &L, CasterAdr caster) {
+void insertCaster(CasterList &L, casterAdr caster) {
     if (caster == nullptr) {
         return;
     }
 
     uint nextID = 1;
-    CasterAdr current = L.first;
+    casterAdr current = L.first;
     while (current != nullptr) {
         if (current->info.id >= nextID) {
             nextID = current->info.id + 1;
@@ -44,15 +44,15 @@ void insertCaster(CasterList &L, CasterAdr caster) {
     current->next = caster;
 }
 
-CasterAdr findCaster(const CasterList &L, const uint id) {
-    CasterAdr current = L.first;
+casterAdr findCaster(const CasterList &L, const uint id) {
+    casterAdr current = L.first;
     while (current != nullptr && current->info.id != id) {
         current = current->next;
     }
     return current;
 }
 
-void printCaster(CasterAdr caster) {
+void printCaster(casterAdr caster) {
     if (caster == nullptr) {
         return;
     }
@@ -81,7 +81,7 @@ void printCaster(const CasterList &L, const uint casterID) {
 }
 
 void printAllCasters(const CasterList &L) {
-    CasterAdr current = L.first;
+    casterAdr current = L.first;
     while (current != nullptr) {
         printCaster(current);
         current = current->next;
