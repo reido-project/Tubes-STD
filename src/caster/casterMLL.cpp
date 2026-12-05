@@ -57,23 +57,12 @@ void printCaster(casterAdr caster) {
         return;
     }
 
-    const string side = caster->info.side == 0 ? "Player" :
-        caster->info.side == 1 ? "Enemy" : "Unknown";
-
-    cout << caster->info.id << ". " << caster->info.name
-        << " [" << side << "]\n"
-        << "    HP: " << caster->info.hp
-        << ", DEF: " << caster->info.def
-        << ", Magic Energy: " << caster->info.magicEnergy << "\n"
-        << "    Magic Type IDs: ";
-
-    for (uint i = 0; i < 3; ++i) {
-        if (i > 0) {
-            cout << ", ";
-        }
-        cout << caster->info.magicTypeIDs[i];
-    }
-    cout << endl;
+    cout << caster->info.id << ", "
+        << caster->info.name << ", "
+        << caster->info.hp << ", "
+        << caster->info.def << ", "
+        << caster->info.magicEnergy << ", "
+        << caster->info.magicProficiency << endl;
 }
 
 void printCaster(const CasterList &L, const uint casterID) {
@@ -81,6 +70,8 @@ void printCaster(const CasterList &L, const uint casterID) {
 }
 
 void printAllCasters(const CasterList &L) {
+    cout << "id, nama, hp, def, magic energy, magic proficiency" << endl;
+
     casterAdr current = L.first;
     while (current != nullptr) {
         printCaster(current);
