@@ -38,11 +38,11 @@ void printCaster(const CasterList &L, uint casterID);
 void printAllCasters(const CasterList &L);
 
 spellAdr createMagicSpell(uint magicTypeID, const string &name, uint target, const string &desc, uint proficiency, uint cost, uint dmg);
-void insertMagicSpell(const List &L, spellAdr spell);
-spellAdr findMagicSpell(const List &L, uint magicTypeID, uint magicSpellID);
+void insertMagicSpell(const CasterList &L, spellAdr spell);
+spellAdr findMagicSpell(const CasterList &L, uint magicTypeID, uint magicSpellID);
 void printMagicSpell(casterAdr magicType, spellAdr magicSpell);
-void printMagicSpell(const List &L, spellAdr magicSpell);
-void printAllMagicSpells(const List &L);
+void printMagicSpell(const CasterList &L, spellAdr magicSpell);
+void printAllMagicSpells(const CasterList &L);
 
 void printSet(casterAdr magicType);
 void printAll(const CasterList &L);
