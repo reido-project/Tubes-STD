@@ -25,3 +25,4 @@ struct Caster {
 };
 
 #endif //STRUKDAT_CASTER_HPP
+
