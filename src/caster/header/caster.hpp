@@ -18,7 +18,10 @@ struct Caster {
     uint hp;
     uint def;
     uint magicEnergy;
-    uint magicTypeIDs[3];
+    uint magicProficiency = 0;
+    uint magicTypeIDs[3] = {};
+    uint magicSpellTypeIDs[11] = {};
+    uint magicSpellIDs[11] = {};
 };
 
 #endif //STRUKDAT_CASTER_HPP
