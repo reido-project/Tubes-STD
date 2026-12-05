@@ -1,6 +1,6 @@
 #include "header/MLL.hpp"
 
-casterAdr createCaster(const string &name, const uint side, const uint hp, const uint def, const uint magicEnergy) {
+casterAdr createCaster(const string &name, const bool side, const uint hp, const uint def, const uint magicEnergy) {
     Caster caster{
         .name = name,
         .side = side,
