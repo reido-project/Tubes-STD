@@ -30,7 +30,7 @@ struct CasterList {
 
 typedef struct ElmCaster *casterAdr;
 
-casterAdr createCaster(const string &name, uint side, uint hp, uint def, uint magicEnergy);
+casterAdr createCaster(const string &name, bool side, uint hp, uint def, uint magicEnergy);
 void insertCaster(CasterList &L, casterAdr caster);
 casterAdr findCaster(const CasterList &L, uint id);
 void printCaster(casterAdr caster);
