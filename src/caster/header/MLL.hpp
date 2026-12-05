@@ -24,18 +24,18 @@ struct ElmMagicSpell {
     spellAdr next;
 };
 
-struct List {
+struct CasterList {
     casterAdr first;
 };
 
 typedef struct ElmCaster *casterAdr;
 
 casterAdr createCaster(const string &name, uint side, uint hp, uint def, uint magicEnergy);
-void insertCaster(List &L, casterAdr caster);
-casterAdr findCaster(const List &L, uint id);
+void insertCaster(CasterList &L, casterAdr caster);
+casterAdr findCaster(const CasterList &L, uint id);
 void printCaster(casterAdr caster);
-void printCaster(const List &L, uint casterID);
-void printAllCasters(const List &L);
+void printCaster(const CasterList &L, uint casterID);
+void printAllCasters(const CasterList &L);
 
 spellAdr createMagicSpell(uint magicTypeID, const string &name, uint target, const string &desc, uint proficiency, uint cost, uint dmg);
 void insertMagicSpell(const List &L, spellAdr spell);
@@ -45,6 +45,6 @@ void printMagicSpell(const List &L, spellAdr magicSpell);
 void printAllMagicSpells(const List &L);
 
 void printSet(casterAdr magicType);
-void printAll(const List &L);
+void printAll(const CasterList &L);
 
 #endif //STRUKDAT_MLL_HPP
