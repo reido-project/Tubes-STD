@@ -8,4 +8,6 @@ add_executable(Strukdat src/main.cpp
         src/magic/magicMLL.cpp
         src/magic/header/MLL.hpp
         src/magic/header/magic.hpp
-        src/caster/header/caster.hpp)
+        src/caster/header/caster.hpp
+        src/caster/casterMLL.cpp
+        src/caster/header/MLL.hpp)
