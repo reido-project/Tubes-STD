@@ -6,23 +6,27 @@
 #define STRUKDAT_COMBATMENU_HPP
 
 #include <iostream>
+#include "../../../caster/header/MLL.hpp"
 
 using std::cout;
 using std::cin;
 using std::endl;
+using std::string;
 
 class CombatMenu {
 private:
-    typedef unsigned int uint;
-    // field address first MLL caster <-> spell di sini.
+    CasterList &casterList;
     uint playerID = 0;
     uint enemyID = 0;
 
 public:
-    CombatMenu();
-    ~CombatMenu();
+    explicit CombatMenu(CasterList &casterList);
+    ~CombatMenu() = default;
 
     void showCombatMenu();
+    void selectPlayer();
+    void selectEnemy();
+    void startBattle();
 };
 
 

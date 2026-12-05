@@ -9,5 +9,8 @@ add_executable(Strukdat src/main.cpp
         src/magic/header/MLL.hpp
         src/magic/header/magic.hpp
         src/caster/header/caster.hpp
-        src/caster/casterMLL.cpp
-        src/caster/header/MLL.hpp)
+        src/caster/header/MLL.hpp
+        src/app/combat/combatMenu.cpp
+        src/util/util.hpp
+        src/util/util.cpp
+        src/caster/casterMLL.cpp)
