@@ -74,11 +74,11 @@ spellAdr createMagicSpell(const uint magicTypeID, const string &name, const uint
     MagicSpell spell{
         .magicTypeID = magicTypeID,
         .name = name,
-        .target = target,
+        .isTargetEnemy = target,
         .description = desc,
         .proficiency = proficiency,
         .cost = cost,
-        .dmg = dmg
+        .atk = dmg
     };
 
     return new ElmMagicSpell{
@@ -128,7 +128,7 @@ void printMagicSpell(typeAdr magicType, spellAdr magicSpell){
     if (magicSpell != nullptr) {
         string q;
 
-        switch (magicSpell->info.target) {
+        switch (magicSpell->info.isTargetEnemy) {
             case 0:
                 q = "yourself."; break;
             case 1:
@@ -154,7 +154,7 @@ void printMagicSpell(typeAdr magicType, spellAdr magicSpell){
             << " type spell, Costs "
             << magicSpell->info.cost
             << " Magic Energy, Deals "
-            << magicSpell->info.dmg
+            << magicSpell->info.atk
             << " true damage, "
             << "Used on "
             << q;

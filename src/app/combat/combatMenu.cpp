@@ -40,7 +40,7 @@ void CombatMenu::showCombatMenu() {
             case 3:
                 startBattle();
                 break;
-            case 4:
+            case 0:
                 isRunning = false;
             default:
                 continue;
