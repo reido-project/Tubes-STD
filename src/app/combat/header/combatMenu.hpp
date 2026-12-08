@@ -5,8 +5,28 @@
 #ifndef STRUKDAT_COMBATMENU_HPP
 #define STRUKDAT_COMBATMENU_HPP
 
+#include <iostream>
+#include "../../../caster/header/MLL.hpp"
 
-class combatMenu {
+using std::cout;
+using std::cin;
+using std::endl;
+using std::string;
+
+class CombatMenu {
+private:
+    CasterList &casterList;
+    uint playerID = 0;
+    uint enemyID = 0;
+
+public:
+    explicit CombatMenu(CasterList &casterList);
+    ~CombatMenu() = default;
+
+    void showCombatMenu();
+    void selectPlayer();
+    void selectEnemy();
+    void startBattle();
 };
 
 
