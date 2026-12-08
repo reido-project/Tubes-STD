@@ -1,4 +1,5 @@
 #include "header/MLL.hpp"
+#include <cstdlib>
 
 void createCasterList(CasterList &L) {
     L.first = nullptr;
@@ -20,6 +21,13 @@ casterAdr createCaster(const string &name, const bool side, const uint hp, const
     node->next = nullptr;
     node->spells = nullptr;
     return node;
+}
+
+void deallocateCaster(casterAdr &caster) {
+    if (caster != nullptr) {
+        delete caster;
+        caster = nullptr;
+    }
 }
 
 void insertCaster(CasterList &L, casterAdr caster) {
@@ -72,21 +80,26 @@ void deleteCaster(CasterList &L, const uint id) {
         return;
     }
 
-    // Hapus seluruh child spell milik caster terlebih dahulu
+    // 1. Lepas ikatan seluruh child spell lalu deallocate
     casterSpellAdr spell = current->spells;
     while (spell != nullptr) {
         casterSpellAdr nextSpell = spell->next;
-        delete spell;
+        spell->next = nullptr;
+        deallocateCasterSpell(spell);
         spell = nextSpell;
     }
     current->spells = nullptr;
 
+    // 2. Lepas ikatan node caster dari list
     if (prev == nullptr) {
         L.first = current->next;
     } else {
         prev->next = current->next;
     }
-    delete current;
+    current->next = nullptr;
+
+    // 3. Deallocate node caster yang sudah dilepas
+    deallocateCaster(current);
 }
 
 void printCaster(casterAdr caster) {
@@ -94,9 +107,14 @@ void printCaster(casterAdr caster) {
         return;
     }
 
+    string sideText = "Player";
+    if (caster->info.side) {
+        sideText = "Enemy";
+    }
+
     cout << caster->info.id << ". "
          << caster->info.name
-         << " | Side: " << (caster->info.side ? "Enemy" : "Player")
+         << " | Side: " << sideText
          << " | HP: " << caster->info.hp
          << " | DEF: " << caster->info.def
          << " | Magic Energy: " << caster->info.magicEnergy
@@ -126,12 +144,11 @@ bool hasCasterMagicType(casterAdr caster, const uint magicTypeID) {
         return false;
     }
 
-    for (uint i = 0; i < caster->info.magicTypeCount; i++) {
-        if (caster->info.magicTypeIDs[i] == magicTypeID) {
-            return true;
-        }
+    uint i = 0;
+    while (i < caster->info.magicTypeCount && caster->info.magicTypeIDs[i] != magicTypeID) {
+        i++;
     }
-    return false;
+    return i < caster->info.magicTypeCount;
 }
 
 bool addCasterMagicType(casterAdr caster, const uint magicTypeID) {
@@ -155,20 +172,18 @@ bool removeCasterMagicType(casterAdr caster, const uint magicTypeID) {
         return false;
     }
 
-    int foundIndex = -1;
-    for (uint i = 0; i < caster->info.magicTypeCount; i++) {
-        if (caster->info.magicTypeIDs[i] == magicTypeID) {
-            foundIndex = (int)i;
-            break;
-        }
+    uint i = 0;
+    while (i < caster->info.magicTypeCount && caster->info.magicTypeIDs[i] != magicTypeID) {
+        i++;
     }
 
-    if (foundIndex == -1) {
+    if (i == caster->info.magicTypeCount) {
         return false;
     }
 
-    for (uint i = (uint)foundIndex; i + 1 < caster->info.magicTypeCount; i++) {
+    while (i + 1 < caster->info.magicTypeCount) {
         caster->info.magicTypeIDs[i] = caster->info.magicTypeIDs[i + 1];
+        i++;
     }
     caster->info.magicTypeCount--;
     caster->info.magicTypeIDs[caster->info.magicTypeCount] = 0;
@@ -182,6 +197,13 @@ casterSpellAdr createCasterSpell(const MagicSpell &spell) {
     node->info = spell;
     node->next = nullptr;
     return node;
+}
+
+void deallocateCasterSpell(casterSpellAdr &spell) {
+    if (spell != nullptr) {
+        delete spell;
+        spell = nullptr;
+    }
 }
 
 bool insertCasterSpell(casterAdr caster, casterSpellAdr spell) {
@@ -224,7 +246,7 @@ bool deleteCasterSpell(casterAdr caster, const uint magicTypeID, const uint spel
     casterSpellAdr current = caster->spells;
 
     while (current != nullptr &&
-           !(current->info.magicTypeID == magicTypeID && current->info.id == spellID)) {
+           (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
         prev = current;
         current = current->next;
     }
@@ -238,7 +260,8 @@ bool deleteCasterSpell(casterAdr caster, const uint magicTypeID, const uint spel
     } else {
         prev->next = current->next;
     }
-    delete current;
+    current->next = nullptr;
+    deallocateCasterSpell(current);
     return true;
 }
 
@@ -260,7 +283,8 @@ void deleteCasterSpellsByType(casterAdr caster, const uint magicTypeID) {
                 prev->next = current->next;
                 current = prev->next;
             }
-            delete toDelete;
+            toDelete->next = nullptr;
+            deallocateCasterSpell(toDelete);
         } else {
             prev = current;
             current = current->next;
@@ -274,13 +298,11 @@ casterSpellAdr findCasterSpell(casterAdr caster, const uint magicTypeID, const u
     }
 
     casterSpellAdr current = caster->spells;
-    while (current != nullptr) {
-        if (current->info.magicTypeID == magicTypeID && current->info.id == spellID) {
-            return current;
-        }
+    while (current != nullptr &&
+           (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
         current = current->next;
     }
-    return nullptr;
+    return current;
 }
 
 uint countCasterSpells(casterAdr caster) {
@@ -297,6 +319,23 @@ uint countCasterSpells(casterAdr caster) {
     return total;
 }
 
+casterSpellAdr getRandomSpell(casterAdr caster) {
+    if (caster == nullptr || caster->spells == nullptr) {
+        return nullptr;
+    }
+
+    uint total = countCasterSpells(caster);
+    uint randomIndex = rand() % total;
+
+    casterSpellAdr current = caster->spells;
+    uint i = 0;
+    while (current != nullptr && i < randomIndex) {
+        current = current->next;
+        i++;
+    }
+    return current;
+}
+
 void printCasterSpell(casterSpellAdr casterSpell) {
     if (casterSpell == nullptr) {
         return;
@@ -305,7 +344,7 @@ void printCasterSpell(casterSpellAdr casterSpell) {
     cout << "    - " << casterSpell->info.name
          << " [Min Prof: " << casterSpell->info.proficiency
          << ", Cost: " << casterSpell->info.cost
-         << ", DMG: " << casterSpell->info.dmg << "]" << endl;
+         << ", ATK: " << casterSpell->info.atk << "]" << endl;
 }
 
 void printCasterSet(casterAdr caster) {
