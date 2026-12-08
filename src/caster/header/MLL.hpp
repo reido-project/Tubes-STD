@@ -35,7 +35,7 @@ void insertCaster(CasterList &L, casterAdr caster);
 casterAdr findCaster(const CasterList &L, uint id);
 void deleteCaster(CasterList &L, uint id);
 void printCaster(casterAdr caster);
-void printCaster(const CasterList &L, uint casterID);
+void printCasterById(const CasterList &L, uint casterID);
 void printAllCasters(const CasterList &L);
 
 // Primitif Magic Type pada Caster (Maksimal 3)

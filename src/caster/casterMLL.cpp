@@ -104,7 +104,7 @@ void printCaster(casterAdr caster) {
          << endl;
 }
 
-void printCaster(const CasterList &L, const uint casterID) {
+void printCasterById(const CasterList &L, const uint casterID) {
     printCaster(findCaster(L, casterID));
 }
 
