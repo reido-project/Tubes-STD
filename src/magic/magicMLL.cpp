@@ -63,7 +63,9 @@ spellAdr createMagicSpell(const uint id, const uint magicTypeID, const string &n
         .description = desc,
         .proficiency = proficiency,
         .cost = cost,
-        .atk = dmg
+        .atk = dmg,
+        .isCasterEnemy = false,
+        .isTargetEnemy = dmg > 0
     };
 
     return new ElmMagicSpell{.info = spell, .next = nullptr};

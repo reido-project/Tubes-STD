@@ -249,10 +249,17 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
 
     cout << "\n=== Create Character ===" << endl;
     string name = readNonEmptyString("Input Name: ");
-    uint hp = readUint("Input HP: ");
+    uint hp = 0;
+    while (hp == 0) {
+        hp = readUint("Input HP (> 0): ");
+    }
     uint def = readUint("Input DEF: ");
     uint magicEnergy = readUint("Input Magic Energy: ");
-    uint magicProficiency = readUint("Input Magic Proficiency: ");
+    // Proficiency 0 bikin semua spell terkunci dan menu spell gak bisa diselesaikan
+    uint magicProficiency = 0;
+    while (magicProficiency == 0) {
+        magicProficiency = readUint("Input Magic Proficiency (> 0): ");
+    }
 
     // side default false (player)
     casterAdr newCaster = createCaster(name, hp, def, magicEnergy, magicProficiency);

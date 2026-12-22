@@ -1,5 +1,6 @@
 #include "input.hpp"
 
+#include <cstdlib>
 #include <iostream>
 
 using std::cin;
@@ -29,7 +30,9 @@ uint readUint(const string &prompt) {
 
     while (value < 0) {
         cout << prompt;
-        getline(cin, line);
+        if (!getline(cin, line)) {
+            std::exit(0); // input ditutup, jangan loop selamanya
+        }
         value = parsePositiveInt(line);
         if (value < 0) {
             cout << "Input harus berupa angka positif (>= 0)." << endl;
@@ -43,7 +46,9 @@ string readNonEmptyString(const string &prompt) {
     string line;
     while (true) {
         cout << prompt;
-        getline(cin, line);
+        if (!getline(cin, line)) {
+            std::exit(0);
+        }
         if (!line.empty()) {
             return line;
         }

@@ -8,11 +8,13 @@
 #include <limits>
 
 #include "header/combat.hpp"
+#include "../../util/input.hpp"
 
 CombatMenu::CombatMenu(CasterList &casterList) : casterList(casterList) {}
 
 void CombatMenu::showCombatMenu() {
     bool isRunning = true;
+    string error;
     while (isRunning) {
         clearTerminal();
         cout << "=== Combat Menu ===";
@@ -28,9 +30,13 @@ void CombatMenu::showCombatMenu() {
                 cout << " - Selected: " << result->info.name;
             }
         }
-        cout << "\n  3. Start Battle" << "\n  0. Return" << "> Select Option: ";
-        int choice = 0;
-        cin >> choice;
+        cout << "\n  3. Start Battle" << "\n  0. Return";
+        cout << "\n";
+        if (!error.empty()) {
+            cout << "\n" << error << "\n" << endl;
+            error.clear();
+        }
+        const uint choice = readUint("> ");
 
         switch (choice) {
         case 1:
@@ -40,7 +46,11 @@ void CombatMenu::showCombatMenu() {
             selectEnemy();
             break;
         case 3:
-            startBattle();
+            if (playerID == 0 || enemyID == 0) {
+                error = "You must select both a player and an enemy first.";
+            } else {
+                startBattle();
+            }
             break;
         case 0:
             isRunning = false;
@@ -57,7 +67,7 @@ void CombatMenu::selectPlayer() {
         clearTerminal();
 
         cout << "=== Player Selection Menu ===" << endl;
-        printAllCasters(casterList);
+        printAllCasters(casterList, playerID, enemyID);
 
         if (!error.empty()) {
             cout << "\n" << error << "\n" << endl;
@@ -92,7 +102,7 @@ void CombatMenu::selectEnemy() {
         clearTerminal();
 
         cout << "=== Enemy Selection Menu ===" << endl;
-        printAllCasters(casterList);
+        printAllCasters(casterList, playerID, enemyID);
 
         if (!error.empty()) {
             cout << "\n" << error << "\n" << endl;

@@ -101,15 +101,15 @@ void deleteCaster(CasterList &L, const uint id) {
     deallocateCaster(current);
 }
 
-void printCaster(casterAdr caster) {
+void printCaster(casterAdr caster, const uint playerID, const uint enemyID) {
     if (caster == nullptr) {
         return;
     }
 
-    string sideText = "Player";
-    if (caster->info.side) {
-        sideText = "Enemy";
-    }
+    // Side ngikutin pilihan di Combat Menu, satu karakter boleh jadi dua-duanya
+    const bool isPlayer = caster->info.id == playerID;
+    const bool isEnemy = caster->info.id == enemyID;
+    const string sideText = isPlayer && isEnemy ? "Player & Enemy" : isPlayer ? "Player" : isEnemy ? "Enemy" : "-";
 
     cout << caster->info.id << ". " << caster->info.name << " | Side: " << sideText << " | HP: " << caster->info.hp
          << " | DEF: " << caster->info.def << " | Magic Energy: " << caster->info.magicEnergy
@@ -120,7 +120,7 @@ void printCasterById(const CasterList &L, const uint casterID) {
     printCaster(findCaster(L, casterID));
 }
 
-void printAllCasters(const CasterList &L) {
+void printAllCasters(const CasterList &L, const uint playerID, const uint enemyID) {
     casterAdr current = L.first;
     if (current == nullptr) {
         cout << "Belum ada caster." << endl;
@@ -128,7 +128,7 @@ void printAllCasters(const CasterList &L) {
     }
 
     while (current != nullptr) {
-        printCaster(current);
+        printCaster(current, playerID, enemyID);
         current = current->next;
     }
 }

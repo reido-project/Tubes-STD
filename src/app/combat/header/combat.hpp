@@ -21,6 +21,7 @@ private:
     const double DR_DIVISOR = 1500.0;
     const double DR_CAP = 0.5;
     const double HEAL_THRESHOLD = 0.4;
+    const uint ENERGY_REGEN = 15000;
 
     // Data
     const CasterList &casterList;
@@ -34,7 +35,7 @@ private:
 
     bool isPlayerTurn;
 
-    bool selectSpell();
+    bool selectSpell(bool isFinalCounter = false);
     bool autoSelectSpell();
     bool resolveAttacks(bool isCounter);
     int calculateDamage(const MagicSpell &spell, const Caster &target) const;

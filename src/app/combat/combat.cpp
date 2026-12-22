@@ -28,6 +28,11 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
         clearTerminal();
         bool spellSelected;
 
+        // Regen di awal giliran, mentok di energy awal
+        Caster &actor = isPlayerTurn ? player : enemy;
+        const uint maxEnergy = findCaster(casterList, actor.id)->info.magicEnergy;
+        actor.magicEnergy = (min)(actor.magicEnergy + ENERGY_REGEN, maxEnergy);
+
         if (isPlayerTurn) {
             spellSelected = selectSpell();
         } else {
@@ -42,7 +47,7 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
 
         if (resolveAttacks(false)) {
             if (isPlayerTurn) {
-                spellSelected = selectSpell();
+                spellSelected = selectSpell(true);
             } else {
                 spellSelected = autoSelectSpell();
             }
@@ -55,9 +60,9 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
             } else if (enemy.hp == 0) {
                 message = player.name + " wins!";
             }
-            isRunning = false;
+            // Kalau counter-nya heal dan dua-duanya masih hidup, battle lanjut
+            isRunning = player.hp > 0 && enemy.hp > 0;
         }
-        printQueue(Q);
     }
 
     clearTerminal();
@@ -75,7 +80,7 @@ Combat::~Combat() {
     }
 }
 
-bool Combat::selectSpell() {
+bool Combat::selectSpell(const bool isFinalCounter) {
     string error;
     bool isRunning = true;
     bool isSuccess = false;
@@ -83,8 +88,16 @@ bool Combat::selectSpell() {
     while (isRunning) {
         clearTerminal();
         printQueue(Q);
-        cout << "== Pick Your Spell ==" << "\nYour Magic Energy: " << player.magicEnergy << endl;
-        printMagicSpellFromCaster(findCaster(casterList, player.id));
+        if (isFinalCounter) {
+            cout << "!! " << enemy.name << "'s spell will finish you. Last counter! !!\n" << endl;
+        }
+        cout << player.name << " (You) HP: " << player.hp << " | Magic Energy: " << player.magicEnergy << "\n"
+             << enemy.name << " (Enemy) HP: " << enemy.hp << " | Magic Energy: " << enemy.magicEnergy << "\n"
+             << "\n== Pick Your Spell ==" << endl;
+        const auto playerNode = findCaster(casterList, player.id);
+        printMagicSpellFromCaster(playerNode);
+        const uint skipOption = countCasterSpells(playerNode) + 1;
+        cout << skipOption << ". Skip turn (save energy)" << endl;
         cout << "\n0. Abort Battle" << endl;
         if (!error.empty()) {
             cout << "\n" << error << "\n" << endl;
@@ -96,7 +109,7 @@ bool Combat::selectSpell() {
         if (!(std::cin >> selection)) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            error = "Invalid Character ID";
+            error = "Invalid selection.";
             continue;
         }
 
@@ -107,9 +120,15 @@ bool Combat::selectSpell() {
             continue;
         }
 
-        if (const auto selectedSpell = findMagicSpell(casterList, player.id, selection); selectedSpell == nullptr) {
+        if (selection == skipOption) {
+            enqueue(Q, player.name + " skips and saves energy.");
+            isSuccess = true;
             isRunning = false;
-            error = "Invalid Character ID";
+            continue;
+        }
+
+        if (const auto selectedSpell = findMagicSpell(casterList, player.id, selection); selectedSpell == nullptr) {
+            error = "Invalid selection.";
         } else if (selectedSpell->info.proficiency > player.magicProficiency) {
             error = "Your grasp of magic is too weak to invoke this spell.";
         } else if (selectedSpell->info.cost > player.magicEnergy) {
