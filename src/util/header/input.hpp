@@ -7,6 +7,7 @@ using std::string;
 
 typedef unsigned int uint;
 
+string readLine(const string &prompt);
 int parsePositiveInt(const string &text);
 uint readUint(const string &prompt);
 string readNonEmptyString(const string &prompt);

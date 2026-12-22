@@ -7,6 +7,13 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <utility>
+
+using std::cout;
+using std::endl;
+using std::move;
+using std::chrono::milliseconds;
+using std::this_thread::sleep_for;
 
 void enqueue(Queue &Q, const string &info) {
     const auto p = new ElmQueue{info, nullptr, nullptr};
@@ -27,7 +34,7 @@ string dequeue(Queue &Q) {
     }
 
     address q = Q.first;
-    string info = q->info;
+    string info = move(q->info);
 
     if (Q.first != Q.last) {
         Q.first = Q.first->next;
@@ -42,7 +49,7 @@ string dequeue(Queue &Q) {
 }
 
 void printQueue(const Queue &Q, const bool delayLast) {
-    // Cari awal dari 2 entry terakhir (baris pemisah gak dihitung)
+    // Cuma 2 log terakhir yang dikasih jeda. Baris kosong (pemisah) gak diitung
     address delayFrom = nullptr;
     int found = 0;
     for (address p = Q.last; delayLast && p != nullptr && found < 2; p = p->prev) {
@@ -59,7 +66,7 @@ void printQueue(const Queue &Q, const bool delayLast) {
         isDelaying = isDelaying || q == delayFrom;
         cout << q->info << endl;
         if (isDelaying && !q->info.empty()) {
-            this_thread::sleep_for(chrono::milliseconds(750));
+            sleep_for(milliseconds(750));
         }
         q = q->next;
     }

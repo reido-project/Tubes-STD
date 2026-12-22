@@ -4,8 +4,6 @@
 
 #include "header/combatMenu.hpp"
 
-#include <limits>
-
 #include "header/combat.hpp"
 #include "../../util/header/input.hpp"
 #include "../../util/header/util.hpp"
@@ -53,6 +51,7 @@ void CombatMenu::showCombatMenu() {
             break;
         case 0:
             isRunning = false;
+            break;
         default:
             continue;
         }
@@ -73,17 +72,7 @@ void CombatMenu::selectPlayer() {
             error.clear();
         }
 
-        cout << "> Select Player: ";
-
-        uint selectedPlayer;
-        if (!(std::cin >> selectedPlayer)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            error = "Invalid Character ID";
-            continue;
-        }
-
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        const uint selectedPlayer = readUint("> Select Player: ");
 
         if (const auto result = findCaster(casterList, selectedPlayer); result == nullptr) {
             error = "Invalid Character ID";
@@ -108,17 +97,7 @@ void CombatMenu::selectEnemy() {
             error.clear();
         }
 
-        cout << "> Select Enemy: ";
-
-        uint selectedPlayer;
-        if (!(std::cin >> selectedPlayer)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            error = "Invalid Character ID";
-            continue;
-        }
-
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        const uint selectedPlayer = readUint("> Select Enemy: ");
 
         if (const auto result = findCaster(casterList, selectedPlayer); result == nullptr) {
             error = "Invalid Character ID";
@@ -133,5 +112,6 @@ void CombatMenu::startBattle() const {
     if (playerID == 0 || enemyID == 0) {
         return;
     }
-    Combat battle(casterList, playerID, enemyID);
+    Combat battle(casterList);
+    battle.run(playerID, enemyID);
 }

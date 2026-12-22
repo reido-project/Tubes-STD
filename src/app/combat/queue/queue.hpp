@@ -7,7 +7,7 @@
 
 #include <string>
 
-using namespace std;
+using std::string;
 
 struct ElmQueue;
 typedef ElmQueue *address;

@@ -24,6 +24,13 @@ casterAdr createCaster(const string &name, const uint hp, const uint def, const 
 
 void deallocateCaster(casterAdr &caster) {
     if (caster != nullptr) {
+        // Spell-nya ikut dihapus, kalau cuma node caster doang jadinya leak
+        casterSpellAdr spell = caster->spells;
+        while (spell != nullptr) {
+            casterSpellAdr nextSpell = spell->next;
+            deallocateCasterSpell(spell);
+            spell = nextSpell;
+        }
         delete caster;
         caster = nullptr;
     }
@@ -79,17 +86,7 @@ void deleteCaster(CasterList &L, const uint id) {
         return;
     }
 
-    // 1. Lepas ikatan seluruh child spell lalu deallocate
-    casterSpellAdr spell = current->spells;
-    while (spell != nullptr) {
-        casterSpellAdr nextSpell = spell->next;
-        spell->next = nullptr;
-        deallocateCasterSpell(spell);
-        spell = nextSpell;
-    }
-    current->spells = nullptr;
-
-    // 2. Lepas ikatan node caster dari list
+    // Cabut dari list dulu, baru dihapus
     if (prev == nullptr) {
         L.first = current->next;
     } else {
@@ -97,7 +94,6 @@ void deleteCaster(CasterList &L, const uint id) {
     }
     current->next = nullptr;
 
-    // 3. Deallocate node caster yang sudah dilepas
     deallocateCaster(current);
 }
 
@@ -106,7 +102,7 @@ void printCaster(casterAdr caster, const uint playerID, const uint enemyID) {
         return;
     }
 
-    // Side ngikutin pilihan di Combat Menu, satu karakter boleh jadi dua-duanya
+    // Label side diambil dari pilihan di Combat Menu. Mirror match boleh
     const bool isPlayer = caster->info.id == playerID;
     const bool isEnemy = caster->info.id == enemyID;
     const string sideText = isPlayer && isEnemy ? "Player & Enemy" : isPlayer ? "Player" : isEnemy ? "Enemy" : "-";
@@ -114,10 +110,6 @@ void printCaster(casterAdr caster, const uint playerID, const uint enemyID) {
     cout << caster->info.id << ". " << caster->info.name << " | Side: " << sideText << " | HP: " << caster->info.hp
          << " | DEF: " << caster->info.def << " | Magic Energy: " << caster->info.magicEnergy
          << " | Magic Proficiency: " << caster->info.magicProficiency << endl;
-}
-
-void printCasterById(const CasterList &L, const uint casterID) {
-    printCaster(findCaster(L, casterID));
 }
 
 void printAllCasters(const CasterList &L, const uint playerID, const uint enemyID) {
@@ -185,8 +177,6 @@ bool removeCasterMagicType(casterAdr caster, const uint magicTypeID) {
     deleteCasterSpellsByType(caster, magicTypeID);
     return true;
 }
-
-// -------------------------------------------------------------------------
 
 casterSpellAdr createCasterSpell(const MagicSpell& spell) {
     casterSpellAdr node = new ElmMagicSpellCaster;
@@ -328,33 +318,18 @@ uint countCasterSpells(casterAdr caster) {
     return total;
 }
 
-PriorityQueue getSpellQueue(casterAdr caster) {
-    PriorityQueue Q;
-    createPriorityQueue(Q);
-
-    if (caster == nullptr) {
-        return Q;
-    }
-
-    casterSpellAdr current = caster->spells;
-    while (current != nullptr) {
-        if (current->info.cost <= caster->info.magicEnergy &&
-            current->info.proficiency <= caster->info.magicProficiency) {
-            MagicSpell spellCopy = current->info;
-            enqueue(Q, spellCopy, 0);
-        }
-        current = current->next;
-    }
-    return Q;
-}
-
 void printCasterSpell(casterSpellAdr casterSpell) {
     if (casterSpell == nullptr) {
         return;
     }
 
     cout << "    - " << casterSpell->info.name << " [Min Prof: " << casterSpell->info.proficiency
-         << ", Cost: " << casterSpell->info.cost << ", ATK: " << casterSpell->info.atk << "]" << endl;
+         << ", Cost: " << casterSpell->info.cost << ", ";
+    if (casterSpell->info.atk < 0) {
+        cout << "Restores " << -casterSpell->info.atk << " HP]" << endl;
+    } else {
+        cout << "Deals " << casterSpell->info.atk << " damage]" << endl;
+    }
 }
 
 void printMagicSpellFromCaster(casterAdr caster) {
@@ -362,7 +337,7 @@ void printMagicSpellFromCaster(casterAdr caster) {
         return;
     }
 
-    // Nomornya urutan di list caster (bukan ID spell), biar cocok sama findMagicSpell(casterList, casterID, selection)
+    // Sengaja nomor urut, bukan ID spell. findMagicSpell nyarinya juga pake urutan
     uint number = 1;
     casterSpellAdr current = caster->spells;
     while (current != nullptr) {
@@ -401,17 +376,3 @@ void printCasterSet(casterAdr caster) {
     }
 }
 
-void printAllCasterSets(const CasterList &L) {
-    casterAdr current = L.first;
-    if (current == nullptr) {
-        cout << "Belum ada caster." << endl;
-        return;
-    }
-
-    while (current != nullptr) {
-        printCasterSet(current);
-        cout << endl;
-        current = current->next;
-    }
-}
- 

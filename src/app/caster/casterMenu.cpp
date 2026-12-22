@@ -2,9 +2,15 @@
 #include "../../util/header/input.hpp"
 #include "../../util/header/util.hpp"
 
+#include <iostream>
 #include <sstream>
 
-// Helper sederhana: mengambil node MagicType berdasarkan nomor urut tampilan (1..N)
+using std::cin;
+using std::cout;
+using std::endl;
+using std::ostringstream;
+
+// Nomor di menu itu urutan tampil (mulai dari 1), bukan ID
 static typeAdr getMagicTypeByIndex(const List &magicList, const int index) {
     if (index <= 0) {
         return nullptr;
@@ -19,7 +25,7 @@ static typeAdr getMagicTypeByIndex(const List &magicList, const int index) {
     return q;
 }
 
-// Helper sederhana: mengambil node MagicSpell berdasarkan nomor urut tampilan (1..M)
+// Sama kayak di atas, tapi buat spell dalam satu type
 static spellAdr getMagicSpellByIndex(typeAdr selectedType, const int index) {
     if (selectedType == nullptr || index <= 0) {
         return nullptr;
@@ -40,7 +46,7 @@ void inputMagicType(casterAdr caster, const List &magicList) {
     }
 
     string choice;
-    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
+    ostringstream message; // pesan disimpen dulu, kalau langsung di-print keburu kehapus
     while (true) {
         clearTerminal();
         cout << "\n=== Pilih Magic Type ===" << endl;
@@ -77,8 +83,7 @@ void inputMagicType(casterAdr caster, const List &magicList) {
             cout << "\n" << message.str();
             message.str("");
         }
-        cout << "\n> Select (Select 0 to finish) : ";
-        getline(cin, choice);
+        choice = readLine("\n> Select (Select 0 to finish) : ");
 
         if (choice == "0") {
             if (caster->info.magicTypeCount == 0) {
@@ -119,7 +124,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
     }
 
     string choice;
-    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
+    ostringstream message; // pesan disimpen dulu, kalau langsung di-print keburu kehapus
     while (true) {
         clearTerminal();
         cout << "\n=== Pilih Magic Spell (" << selectedType->info.name << ") ===" << endl;
@@ -165,8 +170,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
             cout << "\n" << message.str();
             message.str("");
         }
-        cout << "\n> Select (Select 0 to return) : ";
-        getline(cin, choice);
+        choice = readLine("\n> Select (Select 0 to return) : ");
 
         if (choice == "0") {
             break;
@@ -198,7 +202,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
                 if (insertCasterSpell(caster, newSpell)) {
                     message << target->info.name << " ditambahkan ke caster." << endl;
                 } else {
-                    delete newSpell;
+                    deallocateCasterSpell(newSpell);
                     message << "Gagal menambahkan spell." << endl;
                 }
             }
@@ -213,7 +217,7 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
     }
 
     string choice;
-    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
+    ostringstream message; // pesan disimpen dulu, kalau langsung di-print keburu kehapus
     while (true) {
         clearTerminal();
         cout << "\n=== Select Magic Type For Spells (Total Spell: " << countCasterSpells(caster) << "/"
@@ -235,8 +239,7 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
             cout << "\n" << message.str();
             message.str("");
         }
-        cout << "\n> Select (Select 0 to finish) : ";
-        getline(cin, choice);
+        choice = readLine("\n> Select (Select 0 to finish) : ");
 
         if (choice == "0") {
             if (countCasterSpells(caster) == 0) {
@@ -277,18 +280,17 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
     }
     uint def = readUint("Input DEF: ");
     uint magicEnergy = readUint("Input Magic Energy: ");
-    // Proficiency 0 bikin semua spell terkunci dan menu spell gak bisa diselesaikan
+    // Jangan kasih 0: semua spell ke-lock, user nyangkut di menu spell
     uint magicProficiency = 0;
     while (magicProficiency == 0) {
         magicProficiency = readUint("Input Magic Proficiency (> 0): ");
     }
 
-    // side default false (player)
     casterAdr newCaster = createCaster(name, hp, def, magicEnergy, magicProficiency);
 
     inputMagicType(newCaster, magicList);
     if (newCaster->info.magicTypeCount == 0) {
-        delete newCaster;
+        deallocateCaster(newCaster);
         return nullptr;
     }
 

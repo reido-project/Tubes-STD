@@ -5,21 +5,33 @@
 #include "header/combat.hpp"
 #include "../../util/header/util.hpp"
 
-#include <limits>
-#include <optional>
-#include <vector>
+#include "../../util/header/input.hpp"
 
-Combat::Combat(const CasterList &casterList, const uint playerID, const uint enemyID)
-    : casterList(casterList), spellQueue{}, isPlayerTurn(true) {
+#include <algorithm>
+#include <iostream>
+#include <optional>
+#include <utility>
+
+using std::cin;
+using std::cout;
+using std::endl;
+using std::min;
+using std::optional;
+using std::swap;
+using std::to_string;
+
+Combat::Combat(const CasterList &casterList) : casterList(casterList), spellQueue{} {}
+
+void Combat::run(const uint playerID, const uint enemyID) {
     const auto pNode = findCaster(casterList, playerID);
     const auto eNode = findCaster(casterList, enemyID);
 
-    if (pNode != nullptr) {
-        player = pNode->info;
+    // restoreEnergy dkk langsung deref hasil findCaster, jadi ID ngawur harus mental di sini
+    if (pNode == nullptr || eNode == nullptr) {
+        return;
     }
-    if (eNode != nullptr) {
-        enemy = eNode->info;
-    }
+    player = pNode->info;
+    enemy = eNode->info;
 
     string message;
     bool isRunning = true;
@@ -28,7 +40,7 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
         clearTerminal();
         bool spellSelected;
 
-        // Awal giliran: guard dari skip hilang, energy regen
+        // Tiap awal giliran: guard lepas, energy nambah
         Caster &actor = isPlayerTurn ? player : enemy;
         actor.isGuarding = false;
         restoreEnergy(actor, ENERGY_REGEN);
@@ -52,6 +64,12 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
                 spellSelected = autoSelectSpell();
             }
 
+            // Abort pas last counter: langsung bubar, serangan yang pending gak diproses
+            if (!spellSelected) {
+                message = "Battle Aborted.";
+                break;
+            }
+
             resolveAttacks(true);
             if (player.hp == 0 && enemy.hp == 0) {
                 message = "The battle ends in a draw!";
@@ -60,7 +78,7 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
             } else if (enemy.hp == 0) {
                 message = player.name + " wins!";
             }
-            // Kalau counter-nya heal dan dua-duanya masih hidup, battle lanjut
+            // Bisa aja dua-duanya selamat (misal counter pake heal), ya lanjut
             isRunning = player.hp > 0 && enemy.hp > 0;
         }
     }
@@ -72,16 +90,14 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
          << message << "\n\n"
          << "\nPress [Enter] to Return..." << endl;
     cin.get();
-}
 
-Combat::~Combat() {
     while (Q.first != nullptr) {
         dequeue(Q);
     }
 }
 
 void Combat::restoreEnergy(Caster &caster, const uint amount) const {
-    // Mentok di energy awal
+    // Gak boleh lewat energy awal
     const uint maxEnergy = findCaster(casterList, caster.id)->info.magicEnergy;
     caster.magicEnergy = (min)(caster.magicEnergy + amount, maxEnergy);
 }
@@ -90,7 +106,7 @@ void Combat::skipTurn(Caster &caster) {
     caster.isGuarding = true;
     enqueue(Q, caster.name + " skips, saves energy and guards.");
 
-    // Dua giliran skip berturut-turut = dua-duanya skip
+    // Skip dua kali beruntun artinya dua-duanya lagi nahan, kasih regen gede
     if (++skipStreak == 2) {
         restoreEnergy(player, STALEMATE_REGEN);
         restoreEnergy(enemy, STALEMATE_REGEN);
@@ -103,7 +119,7 @@ bool Combat::selectSpell(const bool isFinalCounter) {
     string error;
     bool isRunning = true;
     bool isSuccess = false;
-    bool isNewTurn = true; // jeda log cuma sekali, bukan tiap salah input
+    bool isNewTurn = true; // biar salah ketik gak bikin log diputer pelan lagi
 
     while (isRunning) {
         clearTerminal();
@@ -126,17 +142,8 @@ bool Combat::selectSpell(const bool isFinalCounter) {
             cout << "\n" << error << "\n" << endl;
             error.clear();
         }
-        cout << "> Select Spell : ";
 
-        uint selection;
-        if (!(std::cin >> selection)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            error = "Invalid selection.";
-            continue;
-        }
-
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        const uint selection = readUint("> Select Spell : ");
 
         if (selection == 0) {
             isRunning = false;
@@ -158,8 +165,10 @@ bool Combat::selectSpell(const bool isFinalCounter) {
             error = "Not enough magic energy.";
         } else {
             player.magicEnergy -= selectedSpell->info.cost;
-            selectedSpell->info.isCasterEnemy = false;
-            spellQueue[spellQueueSize++] = selectedSpell->info;
+            // Tandain di salinannya aja, spell asli punya caster gak usah diutak-atik
+            MagicSpell &queued = spellQueue[spellQueueSize++];
+            queued = selectedSpell->info;
+            queued.isCasterEnemy = false;
             skipStreak = 0;
             isSuccess = true;
             isRunning = false;
@@ -179,33 +188,33 @@ int Combat::calculateDamage(const MagicSpell &spell, const Caster &target) const
 
 bool Combat::autoSelectSpell() {
     const bool isCounter = spellQueueSize > 0;
-    const uint maxHP = findCaster(casterList, enemy.id)->info.hp;
+    const casterAdr node = findCaster(casterList, enemy.id);
+    const uint maxHP = node->info.hp;
     const bool isLowHP = enemy.hp < maxHP * HEAL_THRESHOLD;
 
-    // Kumpulin spell yang energy-nya masih cukup
-    std::vector<MagicSpell> spells;
-    PriorityQueue options = getSpellQueue(findCaster(casterList, enemy.id));
-    MagicSpell spell;
-    while (dequeue(options, spell)) {
-        if (spell.cost <= enemy.magicEnergy) {
-            spells.push_back(spell);
-        }
-    }
+    const auto isUsable = [this](const MagicSpell &s) {
+        return s.cost <= enemy.magicEnergy && s.proficiency <= enemy.magicProficiency;
+    };
 
-    // Kalau udah luka tapi belum sekarat, sisain energy buat heal termurah
+    // HP udah kegores tapi belum kritis: tabung dulu buat heal paling murah
     uint reserve = 0;
     if (!isCounter && !isLowHP && enemy.hp < maxHP && player.magicEnergy > 0) {
-        for (const MagicSpell &s : spells) {
-            if (!s.isTargetEnemy && s.atk < 0 && (reserve == 0 || s.cost < reserve)) {
+        for (casterSpellAdr p = node->spells; p != nullptr; p = p->next) {
+            const MagicSpell &s = p->info;
+            if (isUsable(s) && s.atk < 0 && (reserve == 0 || s.cost < reserve)) {
                 reserve = s.cost;
             }
         }
     }
 
-    std::optional<MagicSpell> killShot, attack, heal;
-    for (const MagicSpell &s : spells) {
+    optional<MagicSpell> killShot, attack, heal;
+    for (casterSpellAdr p = node->spells; p != nullptr; p = p->next) {
+        const MagicSpell &s = p->info;
+        if (!isUsable(s)) {
+            continue;
+        }
         if (!s.isTargetEnemy) {
-            // atk negatif = heal, makin kecil makin gede heal-nya
+            // heal disimpen sebagai atk minus, jadi cari yang paling minus
             if (s.atk < 0 && (!heal || s.atk < heal->atk)) {
                 heal = s;
             }
@@ -224,9 +233,18 @@ bool Combat::autoSelectSpell() {
         }
     }
 
-    // Urutan prioritas: habisin player > heal kalau sekarat > serang > skip
-    std::optional<MagicSpell> choice = attack;
-    if (killShot) {
+    // Pas last counter, heal cuma dipilih kalau beneran bikin selamat dari serangan yang pending
+    bool healSaves = false;
+    if (isCounter && heal) {
+        const long long healedHP = min<long long>(static_cast<long long>(enemy.hp) - heal->atk, maxHP);
+        healSaves = healedHP > calculateDamage(spellQueue[0], enemy);
+    }
+
+    // Selamatin diri dulu, terus bunuh, terus heal pas kritis. Sisanya nyerang atau skip
+    optional<MagicSpell> choice = attack;
+    if (healSaves) {
+        choice = heal;
+    } else if (killShot) {
         choice = killShot;
     } else if (!isCounter && isLowHP && heal) {
         choice = heal;
@@ -246,19 +264,24 @@ bool Combat::autoSelectSpell() {
 }
 
 bool Combat::resolveAttacks(const bool isCounter) {
+    // Counter heal masuk duluan, baru serangannya. Jadi fatality bisa digagalin
+    if (isCounter && spellQueueSize == 2 && spellQueue[1].atk < 0) {
+        swap(spellQueue[0], spellQueue[1]);
+    }
+
     for (int i = 0; i < spellQueueSize; i++) {
         const MagicSpell &spell = spellQueue[i];
 
         Caster &caster = spell.isCasterEnemy ? enemy : player;
 
-        // "enemy" di spell artinya lawan dari si caster
+        // isTargetEnemy itu dilihat dari sisi yang nge-cast
         Caster &target = spell.isTargetEnemy != spell.isCasterEnemy ? enemy : player;
 
         const int totalDamage = calculateDamage(spell, target);
 
         long long remainingHP = static_cast<long long>(target.hp) - totalDamage;
         if (totalDamage < 0) {
-            // Heal mentok di HP awal
+            // Heal gak boleh overheal
             const long long maxHP = findCaster(casterList, target.id)->info.hp;
             remainingHP = (min)(remainingHP, maxHP);
         }
@@ -268,7 +291,7 @@ bool Combat::resolveAttacks(const bool isCounter) {
             return true;
         }
 
-        // Yang di-log perubahan HP beneran (bukan overkill / heal lewat batas)
+        // Log pake selisih HP asli, biar overkill/overheal gak kehitung
         const int hpLost = static_cast<int>(target.hp) - static_cast<int>(finalHP);
         target.hp = finalHP;
 
@@ -280,13 +303,12 @@ bool Combat::resolveAttacks(const bool isCounter) {
             log += "Restored " + to_string(-hpLost) + " HP to ";
         }
 
-        if (caster.name != target.name) {
+        if (&caster != &target) { // bandingin objek, nama bisa aja kembar (mirror match)
             log += target.name + ".";
         } else {
             log += "themselves.";
         }
         enqueue(Q, log);
-
     }
 
     spellQueueSize = 0;

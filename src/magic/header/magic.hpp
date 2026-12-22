@@ -7,7 +7,7 @@
 
 #include <string>
 
-using namespace std;
+using std::string;
 
 typedef unsigned int uint;
 
@@ -20,15 +20,15 @@ struct MagicType {
 
 struct MagicSpell {
     uint id = 1;
-    uint magicTypeID;
+    uint magicTypeID = 0;
     string name;
     string description;
     uint proficiency = 1;
-    uint cost;
-    int atk;
+    uint cost = 0;
+    int atk = 0;
 
-    bool isCasterEnemy;
-    bool isTargetEnemy;
+    bool isCasterEnemy = false;
+    bool isTargetEnemy = false;
 };
 
 #endif //STRUKDAT_MAGIC_HPP

@@ -33,27 +33,6 @@ typeAdr findMagicType(const List &L, const uint id) {
     return q;
 }
 
-void printMagicType(typeAdr magicType) {
-    if (magicType != nullptr) {
-        cout << "    " << magicType->info.id << ". " << magicType->info.name << " - [Level " << magicType->info.level
-             << "]\n    " << magicType->info.description << "\n"
-             << endl;
-    }
-}
-
-void printMagicType(const List &L, const uint magicTypeID) {
-    printMagicType(findMagicType(L, magicTypeID));
-}
-
-void printAllMagicTypes(const List &L) {
-    typeAdr q = L.first;
-
-    while (q != nullptr) {
-        printMagicType(q);
-        q = q->next;
-    }
-}
-
 spellAdr createMagicSpell(const uint id, const uint magicTypeID, const string &name, const string &desc,
                           const uint proficiency, const uint cost, const int dmg) {
     MagicSpell spell{
@@ -107,72 +86,16 @@ spellAdr findMagicSpell(const List &L, const uint magicTypeID, const uint magicS
     return r;
 }
 
-void printMagicSpell(typeAdr magicType, spellAdr magicSpell) {
-    if (magicSpell != nullptr) {
-        string q;
+void destroyMagicList(List &L) {
+    while (L.first != nullptr) {
+        typeAdr type = L.first;
+        L.first = type->next;
 
-        if (magicSpell->info.isTargetEnemy) {
-            q = "the enemy.";
+        while (type->spells != nullptr) {
+            spellAdr spell = type->spells;
+            type->spells = spell->next;
+            delete spell;
         }
-        else {
-            q = "yourself.";
-        }
-
-        string s = "Unknown";
-        if (magicType != nullptr && !magicType->info.name.empty() &&
-            magicType->info.id == magicSpell->info.magicTypeID) {
-            s = magicType->info.name;
-        }
-
-        cout << "    " << magicSpell->info.id << ". " << magicSpell->info.name
-             << " - [Min.Proficiency: " << magicSpell->info.proficiency << "]\n    " << magicSpell->info.description
-             << "\n"
-             << s << " type spell, Costs " << magicSpell->info.cost << " Magic Energy, Deals " << magicSpell->info.atk
-             << " true damage, " << "Used on " << q;
-        cout << "\n" << endl;
-    }
-}
-
-void printMagicSpell(const List &L, spellAdr magicSpell) {
-    if (magicSpell != nullptr) {
-        typeAdr r = findMagicType(L, magicSpell->info.magicTypeID);
-        printMagicSpell(r, magicSpell);
-    }
-}
-
-void printAllMagicSpells(const List &L) {
-    typeAdr q = L.first;
-
-    while (q != nullptr) {
-        spellAdr r = q->spells;
-
-        while (r != nullptr) {
-            printMagicSpell(q, r);
-            r = r->next;
-        }
-        q = q->next;
-    }
-}
-
-void printSet(typeAdr magicType) {
-    if (magicType != nullptr) {
-        printMagicType(magicType);
-
-        spellAdr q = magicType->spells;
-
-        while (q != nullptr) {
-            printMagicSpell(magicType, q);
-
-            q = q->next;
-        }
-    }
-}
-
-void printAll(const List &L) {
-    typeAdr q = L.first;
-
-    while (q != nullptr) {
-        printSet(q);
-        q = q->next;
+        delete type;
     }
 }

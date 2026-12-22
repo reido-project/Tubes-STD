@@ -1,13 +1,26 @@
 #include "header/input.hpp"
 
+#include <climits>
 #include <cstdlib>
 #include <iostream>
 
 using std::cin;
 using std::cout;
 using std::endl;
+using std::exit;
+using std::getline;
 
-// Helper sederhana: mengubah string angka positif menjadi int (-1 jika tidak valid)
+// Semua input baris lewat sini
+string readLine(const string &prompt) {
+    cout << prompt;
+    string line;
+    if (!getline(cin, line)) {
+        exit(0); // stdin ditutup, jangan loop selamanya
+    }
+    return line;
+}
+
+// Balikin -1 kalau bukan angka bulat, atau angkanya kegedean buat int
 int parsePositiveInt(const string &text) {
     if (text.empty()) {
         return -1;
@@ -18,37 +31,30 @@ int parsePositiveInt(const string &text) {
         if (text[i] < '0' || text[i] > '9') {
             return -1;
         }
-        result = result * 10 + (text[i] - '0');
+        const int digit = text[i] - '0';
+        if (result > (INT_MAX - digit) / 10) {
+            return -1;
+        }
+        result = result * 10 + digit;
     }
     return result;
 }
 
-// Helper sederhana: membaca angka uint yang valid dari cin
+// Nanya terus sampai user masukin angka yang bener
 uint readUint(const string &prompt) {
-    int value = -1;
-    string line;
-
-    while (value < 0) {
-        cout << prompt;
-        if (!getline(cin, line)) {
-            std::exit(0); // input ditutup, jangan loop selamanya
+    while (true) {
+        const int value = parsePositiveInt(readLine(prompt));
+        if (value >= 0) {
+            return static_cast<uint>(value);
         }
-        value = parsePositiveInt(line);
-        if (value < 0) {
-            cout << "Input harus berupa angka positif (>= 0)." << endl;
-        }
+        cout << "Input harus berupa angka positif (>= 0)." << endl;
     }
-    return static_cast<uint>(value);
 }
 
-// Helper sederhana: membaca string yang tidak kosong
+// Sama, tapi buat teks. Enter doang gak diterima
 string readNonEmptyString(const string &prompt) {
-    string line;
     while (true) {
-        cout << prompt;
-        if (!getline(cin, line)) {
-            std::exit(0);
-        }
+        string line = readLine(prompt);
         if (!line.empty()) {
             return line;
         }

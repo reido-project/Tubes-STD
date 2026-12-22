@@ -8,7 +8,6 @@
 #include <iostream>
 #include "../../../caster/header/MLL.hpp"
 
-using std::cin;
 using std::cout;
 using std::endl;
 using std::string;
@@ -21,7 +20,6 @@ private:
 
 public:
     explicit CombatMenu(CasterList &casterList);
-    ~CombatMenu() = default;
 
     void showCombatMenu();
     void selectPlayer();

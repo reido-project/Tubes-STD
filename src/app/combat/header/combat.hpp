@@ -9,15 +9,13 @@
 #include "../../../caster/header/MLL.hpp"
 #include "../queue/queue.hpp"
 
-#include <algorithm>
 #include <string>
 
-using std::min;
-using std::to_string;
+using std::string;
 
 class Combat {
 private:
-    // Settingan combat
+    // Angka balancing
     const double DR_DIVISOR = 1500.0;
     const double DR_CAP = 0.5;
     const double HEAL_THRESHOLD = 0.4;
@@ -35,7 +33,7 @@ private:
     int spellQueueSize = 0;
     MagicSpell spellQueue[2];
 
-    bool isPlayerTurn;
+    bool isPlayerTurn = true;
     int skipStreak = 0;
 
     bool selectSpell(bool isFinalCounter = false);
@@ -44,12 +42,10 @@ private:
     void skipTurn(Caster &caster);
     bool resolveAttacks(bool isCounter);
     int calculateDamage(const MagicSpell &spell, const Caster &target) const;
-    static string resolveMessage(const string &caster, const string &target, const string &spell, int damage);
 
 public:
-    explicit Combat(const CasterList &casterList, uint playerID, uint enemyID);
-    Combat(const Combat &) = delete;
-    ~Combat();
+    explicit Combat(const CasterList &casterList);
+    void run(uint playerID, uint enemyID);
 };
 
 #endif //STRUKDAT_COMBAT_HPP

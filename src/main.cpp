@@ -1,6 +1,10 @@
 #include <iostream>
 #include <vector>
 
+using std::cout;
+using std::string;
+using std::vector;
+
 #include "app/caster/header/casterMenu.hpp"
 #include "app/combat/header/combatMenu.hpp"
 #include "util/header/input.hpp"
@@ -18,7 +22,7 @@ static void seedMagic(List &L) {
     };
 
     MagicSpell spells[] = {
-        // ==================== FIRE ====================
+        // Fire
         {1, 1, "Pyr", "Ignites existing flames and directs them toward the target.", 1, 12000, 90},
         {2, 1, "Phlox", "Creates a concentrated burst of fire that burns the target.", 1, 18000, 125},
         {3, 1, "Kausis", "Engulfs the target in flames, inflicting sustained burning damage.", 2, 35000, 210},
@@ -26,7 +30,7 @@ static void seedMagic(List &L) {
         {5, 1, "Pyrphoros", "Unleashes an overwhelming torrent of flames over a wide area.", 3, 95000, 450},
         {6, 1, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
 
-        // ==================== THERMAL ====================
+        // Thermal
         {7, 2, "Thermotis", "Raises the temperature of a target, causing thermal damage.", 1, 16000, 85},
         {8, 2, "Hyperthermia", "Rapidly increases the target's temperature, inflicting severe thermal damage.", 1, 22000, 130},
         {9, 2, "Therapeia", "Manipulates thermal energy to accelerate heat-dependent biological processes.", 2, 40000, 220},
@@ -34,7 +38,7 @@ static void seedMagic(List &L) {
         {11, 2, "Aitherion", "Releases an overwhelming wave of thermal energy across a large area.", 3, 110000, 480},
         {12, 2, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
 
-        // ==================== ELECTRO ====================
+        // Electro
         {13, 3, "Astrape", "Generates a small electrical discharge that strikes the target.", 1, 16000, 95},
         {14, 3, "Keraunos", "Summons a powerful lightning bolt that strikes the target.", 1, 24000, 145},
         {15, 3, "Energeia", "Overloads the target with electrical energy, disrupting its physical functions.", 2, 45000, 240},
@@ -42,7 +46,7 @@ static void seedMagic(List &L) {
         {17, 3, "Astrape Megale", "Releases an immense electrical discharge with devastating destructive force.", 3, 120000, 500},
         {18, 3, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
 
-        // ==================== DARKNESS ====================
+        // Darkness
         {19, 4, "Skia", "Distorts the propagation of light to conceal the caster from enemy sight.", 1, 18000, 100},
         {20, 4, "Skotodinos", "Distorts optical information around the target, impairing its perception.", 1, 26000, 150},
         {21, 4, "Phantasma", "Creates false visual information that confuses the target before striking.", 2, 50000, 250},
@@ -50,7 +54,7 @@ static void seedMagic(List &L) {
         {23, 4, "Nyktomachia", "Corrupts optical information across a large area, overwhelming enemy perception.", 3, 130000, 520},
         {24, 4, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
 
-        // ==================== CHAOS ====================
+        // Chaos
         {25, 5, "Tyche", "Slightly alters probability to increase the likelihood of a successful strike.", 1, 25000, 110},
         {26, 5, "Atychia", "Manipulates probability to cause an unlikely harmful event to occur.", 1, 35000, 170},
         {27, 5, "Symptoma", "Forces a chain of improbable coincidences that results in damage to the target.", 2, 65000, 280},
@@ -58,7 +62,7 @@ static void seedMagic(List &L) {
         {29, 5, "Paradoxon", "Distorts multiple probability distributions simultaneously, forcing an exceptionally unlikely outcome.", 3, 170000, 600},
         {30, 5, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
 
-        // ==================== SPACE ====================
+        // Space
         {31, 6, "Topos", "Manipulates the spatial position of an object, allowing it to strike the target.", 1, 30000, 120},
         {32, 6, "Metathesis", "Alters the spatial arrangement of matter around the target, causing physical damage.", 1, 45000, 190},
         {33, 6, "Systole", "Compresses a localized spatial region, crushing everything within it.", 2, 85000, 320},
@@ -98,7 +102,7 @@ static void seedCasters(CasterList &casters, const List &magicList) {
         auto caster = createCaster(seed.name, seed.hp, seed.def, seed.magicEnergy, seed.magicProficiency);
         insertCaster(casters, caster);
 
-        // Magic Type harus ditambahkan dulu, insertCasterSpell menolak spell di luar type caster
+        // Type dulu baru spell, kalau kebalik spell-nya ditolak
         for (const uint typeID : seed.magicTypes) {
             addCasterMagicType(caster, typeID);
         }
@@ -106,7 +110,10 @@ static void seedCasters(CasterList &casters, const List &magicList) {
         for (const uint spellID : seed.magicSpells) {
             for (const uint typeID : seed.magicTypes) {
                 if (const auto spell = findMagicSpell(magicList, typeID, spellID); spell != nullptr) {
-                    insertCasterSpell(caster, createCasterSpell(spell->info));
+                    casterSpellAdr node = createCasterSpell(spell->info);
+                    if (!insertCasterSpell(caster, node)) {
+                        deallocateCasterSpell(node);
+                    }
                     break;
                 }
             }
@@ -130,4 +137,9 @@ int main() {
         if (choice == 1) createCharacter(casters, magicList);
         if (choice == 2) combat.showCombatMenu();
     }
+
+    while (casters.first != nullptr) {
+        deleteCaster(casters, casters.first->info.id);
+    }
+    destroyMagicList(magicList);
 }

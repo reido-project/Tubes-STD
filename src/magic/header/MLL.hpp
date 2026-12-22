@@ -35,19 +35,12 @@ struct List {
 typeAdr createMagicType(uint id, const string &name, const string &desc, uint level);
 void insertMagicType(List &L, typeAdr type);
 typeAdr findMagicType(const List &L, uint id);
-void printMagicType(typeAdr magicType);
-void printMagicType(const List &L, uint magicTypeID);
-void printAllMagicTypes(const List &L);
 
 spellAdr createMagicSpell(uint id, uint magicTypeID, const string &name, const string &desc, uint proficiency,
                           uint cost, int dmg);
 void insertMagicSpell(const List &L, spellAdr spell);
 spellAdr findMagicSpell(const List &L, uint magicTypeID, uint magicSpellID);
-void printMagicSpell(typeAdr magicType, spellAdr magicSpell);
-void printMagicSpell(const List &L, spellAdr magicSpell);
-void printAllMagicSpells(const List &L);
 
-void printSet(typeAdr magicType);
-void printAll(const List &L);
+void destroyMagicList(List &L);
 
 #endif //STRUKDAT_MLL_HPP
