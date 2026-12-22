@@ -5,6 +5,7 @@
 #include "header/combat.hpp"
 #include "../../util/header/util.hpp"
 
+#include "../../util/header/audio.hpp"
 #include "../../util/header/input.hpp"
 
 #include <algorithm>
@@ -35,6 +36,9 @@ void Combat::run(const uint playerID, const uint enemyID) {
 
     string message;
     bool isRunning = true;
+    const char *endMusic = MENU_MUSIC; // tetep ini kalau battle-nya di-abort
+
+    playMusic(BATTLE_MUSIC);
 
     while (isRunning) {
         clearTerminal();
@@ -73,10 +77,13 @@ void Combat::run(const uint playerID, const uint enemyID) {
             resolveAttacks(true);
             if (player.hp == 0 && enemy.hp == 0) {
                 message = "The battle ends in a draw!";
+                endMusic = DRAW_MUSIC;
             } else if (player.hp == 0) {
                 message = enemy.name + " wins!";
+                endMusic = LOSE_MUSIC;
             } else if (enemy.hp == 0) {
                 message = player.name + " wins!";
+                endMusic = WIN_MUSIC;
             }
             // Bisa aja dua-duanya selamat (misal counter pake heal), ya lanjut
             isRunning = player.hp > 0 && enemy.hp > 0;
@@ -86,10 +93,14 @@ void Combat::run(const uint playerID, const uint enemyID) {
     clearTerminal();
     printQueue(Q, true);
 
+    // Menang/kalah dilihat dari sisi player
+    playMusic(endMusic);
+
     cout << "\n"
          << message << "\n\n"
          << "\nPress [Enter] to Return..." << endl;
     cin.get();
+    playMusic(MENU_MUSIC);
 
     while (Q.first != nullptr) {
         dequeue(Q);

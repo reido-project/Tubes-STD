@@ -9,6 +9,7 @@ typedef unsigned int uint; // unsigned, soalnya stat gak ada yang minus
 
 constexpr uint MAX_CASTER_MAGIC_TYPES = 3;
 constexpr uint MAX_CASTER_SPELLS = 11;
+constexpr uint MAX_MAGIC_PROFICIENCY = 3;
 
 struct Caster {
     uint id = 1;

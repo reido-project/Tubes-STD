@@ -7,6 +7,7 @@ using std::vector;
 
 #include "app/caster/header/casterMenu.hpp"
 #include "app/combat/header/combatMenu.hpp"
+#include "util/header/audio.hpp"
 #include "util/header/input.hpp"
 #include "magic/header/MLL.hpp"
 #include "util/header/util.hpp"
@@ -122,6 +123,8 @@ static void seedCasters(CasterList &casters, const List &magicList) {
 }
 
 int main() {
+    initAudio();
+
     List magicList{nullptr};
     seedMagic(magicList);
     CasterList casters{};
@@ -130,6 +133,7 @@ int main() {
     CombatMenu combat(casters);
 
     while (true) {
+        playMusic(MENU_MUSIC);
         clearTerminal();
         cout << "1. Create Character\n2. Combat\n0. Exit\n";
         const uint choice = readUint("> Select: ");

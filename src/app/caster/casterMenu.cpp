@@ -1,7 +1,9 @@
 #include "header/casterMenu.hpp"
+#include "../../util/header/audio.hpp"
 #include "../../util/header/input.hpp"
 #include "../../util/header/util.hpp"
 
+#include <cctype>
 #include <iostream>
 #include <sstream>
 
@@ -9,6 +11,7 @@ using std::cin;
 using std::cout;
 using std::endl;
 using std::ostringstream;
+using std::tolower;
 
 // Nomor di menu itu urutan tampil (mulai dari 1), bukan ID
 static typeAdr getMagicTypeByIndex(const List &magicList, const int index) {
@@ -38,6 +41,42 @@ static spellAdr getMagicSpellByIndex(typeAdr selectedType, const int index) {
         currentIdx++;
     }
     return r;
+}
+
+// Huruf besar/kecil dianggap sama, biar "reido" gak lolos jadi kembaran "Reido"
+static bool isNameTaken(const CasterList &casterList, const string &name) {
+    for (casterAdr p = casterList.first; p != nullptr; p = p->next) {
+        const string &other = p->info.name;
+        if (other.size() != name.size()) {
+            continue;
+        }
+        size_t i = 0;
+        while (i < name.size() &&
+               tolower(static_cast<unsigned char>(name[i])) == tolower(static_cast<unsigned char>(other[i]))) {
+            i++;
+        }
+        if (i == name.size()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static string readUniqueName(const CasterList &casterList) {
+    while (true) {
+        string name = readNonEmptyString("Input Name: ");
+        // Spasi di ujung dibuang, kalau gak "Reido " bisa lolos
+        name.erase(0, name.find_first_not_of(" \t"));
+        name.erase(name.find_last_not_of(" \t") + 1);
+
+        if (name.empty()) {
+            cout << "Input tidak boleh kosong." << endl;
+        } else if (isNameTaken(casterList, name)) {
+            cout << "Nama sudah dipakai, pilih nama lain." << endl;
+        } else {
+            return name;
+        }
+    }
 }
 
 void inputMagicType(casterAdr caster, const List &magicList) {
@@ -271,19 +310,21 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
         return nullptr;
     }
 
+    playMusic(CREATION_MUSIC);
     clearTerminal();
     cout << "=== Create Character ===" << endl;
-    string name = readNonEmptyString("Input Name: ");
+    const string name = readUniqueName(casterList);
     uint hp = 0;
     while (hp == 0) {
         hp = readUint("Input HP (> 0): ");
     }
     uint def = readUint("Input DEF: ");
     uint magicEnergy = readUint("Input Magic Energy: ");
-    // Jangan kasih 0: semua spell ke-lock, user nyangkut di menu spell
-    uint magicProficiency = 0;
-    while (magicProficiency == 0) {
-        magicProficiency = readUint("Input Magic Proficiency (> 0): ");
+    // 0 juga ditolak: semua spell ke-lock, user nyangkut di menu spell
+    uint magicProficiency = readUint("Input Magic Proficiency (1-3): ");
+    while (magicProficiency < 1 || magicProficiency > MAX_MAGIC_PROFICIENCY) {
+        cout << "Magic Proficiency harus 1 sampai " << MAX_MAGIC_PROFICIENCY << "." << endl;
+        magicProficiency = readUint("Input Magic Proficiency (1-3): ");
     }
 
     casterAdr newCaster = createCaster(name, hp, def, magicEnergy, magicProficiency);
