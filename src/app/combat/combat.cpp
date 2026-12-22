@@ -3,7 +3,7 @@
 //
 
 #include "header/combat.hpp"
-#include "../../util/util.hpp"
+#include "../../util/header/util.hpp"
 
 #include <limits>
 #include <optional>
@@ -290,6 +290,6 @@ bool Combat::resolveAttacks(const bool isCounter) {
     }
 
     spellQueueSize = 0;
-    enqueue(Q, "\n");
+    enqueue(Q, "");
     return false;
 }

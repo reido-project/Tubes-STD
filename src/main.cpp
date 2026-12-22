@@ -3,8 +3,9 @@
 
 #include "app/caster/header/casterMenu.hpp"
 #include "app/combat/header/combatMenu.hpp"
-#include "util/input.hpp"
+#include "util/header/input.hpp"
 #include "magic/header/MLL.hpp"
+#include "util/header/util.hpp"
 
 static void seedMagic(List &L) {
     MagicType types[] = {
@@ -122,8 +123,9 @@ int main() {
     CombatMenu combat(casters);
 
     while (true) {
-        cout << "\n1. Create Character\n2. Combat\n0. Exit\n";
-        uint choice = readUint("> ");
+        clearTerminal();
+        cout << "1. Create Character\n2. Combat\n0. Exit\n";
+        const uint choice = readUint("> Select: ");
         if (choice == 0) break;
         if (choice == 1) createCharacter(casters, magicList);
         if (choice == 2) combat.showCombatMenu();

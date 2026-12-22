@@ -1,5 +1,8 @@
 #include "header/casterMenu.hpp"
-#include "../../util/input.hpp"
+#include "../../util/header/input.hpp"
+#include "../../util/header/util.hpp"
+
+#include <sstream>
 
 // Helper sederhana: mengambil node MagicType berdasarkan nomor urut tampilan (1..N)
 static typeAdr getMagicTypeByIndex(const List &magicList, const int index) {
@@ -37,7 +40,9 @@ void inputMagicType(casterAdr caster, const List &magicList) {
     }
 
     string choice;
+    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
     while (true) {
+        clearTerminal();
         cout << "\n=== Pilih Magic Type ===" << endl;
         cout << "0. Finish" << endl;
 
@@ -68,12 +73,16 @@ void inputMagicType(casterAdr caster, const List &magicList) {
         cout << endl;
 
         cout << "\nTo Deselect, Input 'D' Followed By The Magic Type Number (e.g. D2)" << endl;
+        if (!message.str().empty()) {
+            cout << "\n" << message.str();
+            message.str("");
+        }
         cout << "\n> Select (Select 0 to finish) : ";
         getline(cin, choice);
 
         if (choice == "0") {
             if (caster->info.magicTypeCount == 0) {
-                cout << "Minimal harus memilih 1 Magic Type!" << endl;
+                message << "Minimal harus memilih 1 Magic Type!" << endl;
             } else {
                 break;
             }
@@ -81,24 +90,24 @@ void inputMagicType(casterAdr caster, const List &magicList) {
             int idx = parsePositiveInt(choice.substr(1));
             typeAdr target = getMagicTypeByIndex(magicList, idx);
             if (target == nullptr) {
-                cout << "Nomor Magic Type tidak valid." << endl;
+                message << "Nomor Magic Type tidak valid." << endl;
             } else if (!removeCasterMagicType(caster, target->info.id)) {
-                cout << target->info.name << " belum dipilih." << endl;
+                message << target->info.name << " belum dipilih." << endl;
             } else {
-                cout << target->info.name << " berhasil dibatalkan." << endl;
+                message << target->info.name << " berhasil dibatalkan." << endl;
             }
         } else {
             int idx = parsePositiveInt(choice);
             typeAdr target = getMagicTypeByIndex(magicList, idx);
             if (target == nullptr) {
-                cout << "Pilihan tidak valid." << endl;
+                message << "Pilihan tidak valid." << endl;
             } else if (hasCasterMagicType(caster, target->info.id)) {
-                cout << target->info.name << " sudah dipilih." << endl;
+                message << target->info.name << " sudah dipilih." << endl;
             } else if (caster->info.magicTypeCount >= MAX_CASTER_MAGIC_TYPES) {
-                cout << "Maksimal hanya bisa memilih " << MAX_CASTER_MAGIC_TYPES << " Magic Type!" << endl;
+                message << "Maksimal hanya bisa memilih " << MAX_CASTER_MAGIC_TYPES << " Magic Type!" << endl;
             } else {
                 addCasterMagicType(caster, target->info.id);
-                cout << target->info.name << " dipilih." << endl;
+                message << target->info.name << " dipilih." << endl;
             }
         }
     }
@@ -110,7 +119,9 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
     }
 
     string choice;
+    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
     while (true) {
+        clearTerminal();
         cout << "\n=== Pilih Magic Spell (" << selectedType->info.name << ") ===" << endl;
         cout << "Caster Proficiency: " << caster->info.magicProficiency << endl;
         cout << "0. Return to Magic Type Selection" << endl;
@@ -150,6 +161,10 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
         cout << endl;
 
         cout << "\nTo Deselect, Input 'D' Followed By The Magic Spell Number (e.g. D2)" << endl;
+        if (!message.str().empty()) {
+            cout << "\n" << message.str();
+            message.str("");
+        }
         cout << "\n> Select (Select 0 to return) : ";
         getline(cin, choice);
 
@@ -159,32 +174,32 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
             int idx = parsePositiveInt(choice.substr(1));
             spellAdr target = getMagicSpellByIndex(selectedType, idx);
             if (target == nullptr) {
-                cout << "Nomor spell tidak valid." << endl;
+                message << "Nomor spell tidak valid." << endl;
             } else if (!deleteCasterSpell(caster, target->info.magicTypeID, target->info.id)) {
-                cout << target->info.name << " belum dipilih oleh caster." << endl;
+                message << target->info.name << " belum dipilih oleh caster." << endl;
             } else {
-                cout << target->info.name << " berhasil dibatalkan." << endl;
+                message << target->info.name << " berhasil dibatalkan." << endl;
             }
         } else {
             int idx = parsePositiveInt(choice);
             spellAdr target = getMagicSpellByIndex(selectedType, idx);
             if (target == nullptr) {
-                cout << "Pilihan tidak valid." << endl;
+                message << "Pilihan tidak valid." << endl;
             } else if (findCasterSpell(caster, target->info.magicTypeID, target->info.id) != nullptr) {
-                cout << target->info.name << " sudah dipilih (tidak boleh duplikat)." << endl;
+                message << target->info.name << " sudah dipilih (tidak boleh duplikat)." << endl;
             } else if (countCasterSpells(caster) >= MAX_CASTER_SPELLS) {
-                cout << "Kuota maksimal " << MAX_CASTER_SPELLS << " spell sudah penuh!" << endl;
+                message << "Kuota maksimal " << MAX_CASTER_SPELLS << " spell sudah penuh!" << endl;
             } else if (caster->info.magicProficiency < target->info.proficiency) {
-                cout << "Magic Proficiency tidak mencukupi untuk " << target->info.name
+                message << "Magic Proficiency tidak mencukupi untuk " << target->info.name
                      << " (Butuh: " << target->info.proficiency << ", Kamu: " << caster->info.magicProficiency << ")."
                      << endl;
             } else {
                 casterSpellAdr newSpell = createCasterSpell(target->info);
                 if (insertCasterSpell(caster, newSpell)) {
-                    cout << target->info.name << " ditambahkan ke caster." << endl;
+                    message << target->info.name << " ditambahkan ke caster." << endl;
                 } else {
                     delete newSpell;
-                    cout << "Gagal menambahkan spell." << endl;
+                    message << "Gagal menambahkan spell." << endl;
                 }
             }
         }
@@ -198,7 +213,9 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
     }
 
     string choice;
+    ostringstream message; // feedback ditahan biar gak ikut kehapus clearTerminal
     while (true) {
+        clearTerminal();
         cout << "\n=== Select Magic Type For Spells (Total Spell: " << countCasterSpells(caster) << "/"
              << MAX_CASTER_SPELLS << ") ===" << endl;
         cout << "0. Finish" << endl;
@@ -214,12 +231,16 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
         }
         cout << "R. Ubah Magic Type" << endl;
 
+        if (!message.str().empty()) {
+            cout << "\n" << message.str();
+            message.str("");
+        }
         cout << "\n> Select (Select 0 to finish) : ";
         getline(cin, choice);
 
         if (choice == "0") {
             if (countCasterSpells(caster) == 0) {
-                cout << "Minimal harus memilih 1 Magic Spell sebelum selesai!" << endl;
+                message << "Minimal harus memilih 1 Magic Spell sebelum selesai!" << endl;
             } else {
                 break;
             }
@@ -227,15 +248,15 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
             inputMagicType(caster, magicList);
         } else {
             int idx = parsePositiveInt(choice);
-            if (idx >= 1 && (uint)idx <= caster->info.magicTypeCount) {
+            if (idx >= 1 && static_cast<uint>(idx) <= caster->info.magicTypeCount) {
                 typeAdr selectedType = findMagicType(magicList, caster->info.magicTypeIDs[idx - 1]);
                 if (selectedType != nullptr) {
                     inputMagicSpell(caster, selectedType);
                 } else {
-                    cout << "Magic Type tidak ditemukan di MLL 1." << endl;
+                    message << "Magic Type tidak ditemukan di MLL 1." << endl;
                 }
             } else {
-                cout << "Pilihan tidak valid." << endl;
+                message << "Pilihan tidak valid." << endl;
             }
         }
     }
@@ -247,7 +268,8 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
         return nullptr;
     }
 
-    cout << "\n=== Create Character ===" << endl;
+    clearTerminal();
+    cout << "=== Create Character ===" << endl;
     string name = readNonEmptyString("Input Name: ");
     uint hp = 0;
     while (hp == 0) {
@@ -273,7 +295,10 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
     selectCharacterMagicType(newCaster, magicList);
     insertCaster(casterList, newCaster);
 
-    cout << "\nCharacter berhasil dibuat!" << endl;
+    clearTerminal();
+    cout << "Character berhasil dibuat!" << endl;
     printCasterSet(newCaster);
+    cout << "\nPress [Enter] to Return..." << endl;
+    cin.get();
     return newCaster;
 }

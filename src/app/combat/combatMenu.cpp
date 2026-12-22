@@ -3,12 +3,12 @@
 //
 
 #include "header/combatMenu.hpp"
-#include "../../util/util.hpp"
 
 #include <limits>
 
 #include "header/combat.hpp"
-#include "../../util/input.hpp"
+#include "../../util/header/input.hpp"
+#include "../../util/header/util.hpp"
 
 CombatMenu::CombatMenu(CasterList &casterList) : casterList(casterList) {}
 
@@ -36,9 +36,8 @@ void CombatMenu::showCombatMenu() {
             cout << "\n" << error << "\n" << endl;
             error.clear();
         }
-        const uint choice = readUint("> ");
 
-        switch (choice) {
+        switch (readUint("> Select: ")) {
         case 1:
             selectPlayer();
             break;

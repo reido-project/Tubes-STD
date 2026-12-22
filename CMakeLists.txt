@@ -10,7 +10,7 @@ add_executable(Strukdat src/main.cpp
         src/caster/header/caster.hpp
         src/caster/header/MLL.hpp
         src/app/combat/combatMenu.cpp
-        src/util/util.hpp
+        src/util/header/util.hpp
         src/util/util.cpp
         src/caster/casterMLL.cpp
         src/app/combat/combat.cpp
@@ -22,4 +22,4 @@ add_executable(Strukdat src/main.cpp
         src/caster/priorityQueue.cpp
         src/caster/header/priorityQueue.hpp
         src/util/input.cpp
-        src/util/input.hpp)
+        src/util/header/input.hpp)

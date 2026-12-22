@@ -1,4 +1,4 @@
-#include "input.hpp"
+#include "header/input.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -38,7 +38,7 @@ uint readUint(const string &prompt) {
             cout << "Input harus berupa angka positif (>= 0)." << endl;
         }
     }
-    return (uint)value;
+    return static_cast<uint>(value);
 }
 
 // Helper sederhana: membaca string yang tidak kosong

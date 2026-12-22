@@ -46,7 +46,7 @@ void printQueue(const Queue &Q, const bool delayLast) {
     address delayFrom = nullptr;
     int found = 0;
     for (address p = Q.last; delayLast && p != nullptr && found < 2; p = p->prev) {
-        if (p->info != "\n") {
+        if (!p->info.empty()) {
             delayFrom = p;
             found++;
         }
@@ -57,10 +57,10 @@ void printQueue(const Queue &Q, const bool delayLast) {
 
     while (q != nullptr) {
         isDelaying = isDelaying || q == delayFrom;
-        if (isDelaying && q->info != "\n") {
+        cout << q->info << endl;
+        if (isDelaying && !q->info.empty()) {
             this_thread::sleep_for(chrono::milliseconds(750));
         }
-        cout << q->info << endl;
         q = q->next;
     }
 }
