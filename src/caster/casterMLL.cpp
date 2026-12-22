@@ -1,5 +1,4 @@
 #include "header/MLL.hpp"
-#include <cstdlib>
 
 void createCasterList(CasterList &L) {
     L.first = nullptr;
@@ -185,12 +184,16 @@ bool removeCasterMagicType(casterAdr caster, const uint magicTypeID) {
         caster->info.magicTypeIDs[i] = caster->info.magicTypeIDs[i + 1];
         i++;
     }
-    caster->info.magicTypeCount--;
+    caster->info.magicTypeCount = caster->info.magicTypeCount - 1;
     caster->info.magicTypeIDs[caster->info.magicTypeCount] = 0;
 
     deleteCasterSpellsByType(caster, magicTypeID);
     return true;
 }
+
+
+// -------------------------------------------------------------------------
+
 
 casterSpellAdr createCasterSpell(const MagicSpell &spell) {
     casterSpellAdr node = new ElmMagicSpellCaster;
@@ -319,21 +322,95 @@ uint countCasterSpells(casterAdr caster) {
     return total;
 }
 
-casterSpellAdr getRandomSpell(casterAdr caster) {
-    if (caster == nullptr || caster->spells == nullptr) {
-        return nullptr;
+void createPriorityQueue(PriorityQueue &Q) {
+    Q.first = nullptr;
+}
+
+bool isPriorityQueueEmpty(const PriorityQueue &Q) {
+    return Q.first == nullptr;
+}
+
+pqAdr createElmPriorityQueue(const MagicSpell &spell, const int priority) {
+    pqAdr node = new ElmPriorityQueue;
+    node->info = spell;
+    node->priority = priority;
+    node->next = nullptr;
+    return node;
+}
+
+void deallocateElmPriorityQueue(pqAdr &node) {
+    if (node != nullptr) {
+        delete node;
+        node = nullptr;
+    }
+}
+
+void enqueue(PriorityQueue &Q, const MagicSpell &spell, const int priority) {
+    pqAdr node = createElmPriorityQueue(spell, priority);
+
+    if (Q.first == nullptr || Q.first->priority < priority) {
+        node->next = Q.first;
+        Q.first = node;
+    } else {
+        pqAdr current = Q.first;
+        while (current->next != nullptr && current->next->priority >= priority) {
+            current = current->next;
+        }
+        node->next = current->next;
+        current->next = node;
+    }
+}
+
+bool dequeue(PriorityQueue &Q, MagicSpell &spell) {
+    if (Q.first == nullptr) {
+        return false;
     }
 
-    uint total = countCasterSpells(caster);
-    uint randomIndex = rand() % total;
+    pqAdr node = Q.first;
+    spell = node->info;
+    Q.first = node->next;
+    node->next = nullptr;
+    deallocateElmPriorityQueue(node);
+    return true;
+}
+
+void printPriorityQueue(const PriorityQueue &Q) {
+    pqAdr current = Q.first;
+    if (current == nullptr) {
+        cout << "(Priority Queue kosong)" << endl;
+        return;
+    }
+
+    uint num = 1;
+    while (current != nullptr) {
+        cout << num << ". " << current->info.name
+             << " [Priority: " << current->priority
+             << ", Min Prof: " << current->info.proficiency
+             << ", Cost: " << current->info.cost
+             << ", ATK: " << current->info.atk << "]" << endl;
+        current = current->next;
+        num++;
+    }
+}
+
+PriorityQueue getSpellQueue(casterAdr caster) {
+    PriorityQueue Q;
+    createPriorityQueue(Q);
+
+    if (caster == nullptr) {
+        return Q;
+    }
 
     casterSpellAdr current = caster->spells;
-    uint i = 0;
-    while (current != nullptr && i < randomIndex) {
+    while (current != nullptr) {
+        if (current->info.cost <= caster->info.magicEnergy &&
+            current->info.proficiency <= caster->info.magicProficiency) {
+            MagicSpell spellCopy = current->info;
+            enqueue(Q, spellCopy, 0);
+        }
         current = current->next;
-        i++;
     }
-    return current;
+    return Q;
 }
 
 void printCasterSpell(casterSpellAdr casterSpell) {

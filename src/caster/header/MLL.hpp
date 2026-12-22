@@ -28,6 +28,19 @@ struct CasterList {
     casterAdr first;
 };
 
+// Priority Queue untuk MagicSpell
+typedef struct ElmPriorityQueue *pqAdr;
+
+struct ElmPriorityQueue {
+    MagicSpell info;
+    int priority;
+    pqAdr next;
+};
+
+struct PriorityQueue {
+    pqAdr first;
+};
+
 // Primitif List & Parent (Caster)
 void createCasterList(CasterList &L);
 casterAdr createCaster(const string &name, bool side, uint hp, uint def, uint magicEnergy, uint magicProficiency);
@@ -52,9 +65,18 @@ bool deleteCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
 void deleteCasterSpellsByType(casterAdr caster, uint magicTypeID);
 casterSpellAdr findCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
 uint countCasterSpells(casterAdr caster);
-casterSpellAdr getRandomSpell(casterAdr caster);
 void printCasterSpell(casterSpellAdr casterSpell);
 void printCasterSet(casterAdr caster);
 void printAllCasterSets(const CasterList &L);
+
+// Primitif Priority Queue & Filter Spell
+void createPriorityQueue(PriorityQueue &Q);
+bool isPriorityQueueEmpty(const PriorityQueue &Q);
+pqAdr createElmPriorityQueue(const MagicSpell &spell, int priority);
+void deallocateElmPriorityQueue(pqAdr &node);
+void enqueue(PriorityQueue &Q, const MagicSpell &spell, int priority);
+bool dequeue(PriorityQueue &Q, MagicSpell &spell);
+void printPriorityQueue(const PriorityQueue &Q);
+PriorityQueue getSpellQueue(casterAdr caster);
 
 #endif //STRUKDAT_CASTER_MLL_HPP
