@@ -4,11 +4,11 @@ void createCasterList(CasterList &L) {
     L.first = nullptr;
 }
 
-casterAdr createCaster(const string &name, const bool side, const uint hp, const uint def, const uint magicEnergy, const uint magicProficiency) {
+casterAdr createCaster(const string &name, const uint hp, const uint def, const uint magicEnergy,
+                       const uint magicProficiency) {
     Caster caster;
     caster.id = 1;
     caster.name = name;
-    caster.side = side;
     caster.hp = hp;
     caster.def = def;
     caster.magicEnergy = magicEnergy;
@@ -111,14 +111,9 @@ void printCaster(casterAdr caster) {
         sideText = "Enemy";
     }
 
-    cout << caster->info.id << ". "
-         << caster->info.name
-         << " | Side: " << sideText
-         << " | HP: " << caster->info.hp
-         << " | DEF: " << caster->info.def
-         << " | Magic Energy: " << caster->info.magicEnergy
-         << " | Magic Proficiency: " << caster->info.magicProficiency
-         << endl;
+    cout << caster->info.id << ". " << caster->info.name << " | Side: " << sideText << " | HP: " << caster->info.hp
+         << " | DEF: " << caster->info.def << " | Magic Energy: " << caster->info.magicEnergy
+         << " | Magic Proficiency: " << caster->info.magicProficiency << endl;
 }
 
 void printCasterById(const CasterList &L, const uint casterID) {
@@ -191,11 +186,9 @@ bool removeCasterMagicType(casterAdr caster, const uint magicTypeID) {
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 
-
-casterSpellAdr createCasterSpell(const MagicSpell &spell) {
+casterSpellAdr createCasterSpell(const MagicSpell& spell) {
     casterSpellAdr node = new ElmMagicSpellCaster;
     node->info = spell;
     node->next = nullptr;
@@ -248,8 +241,7 @@ bool deleteCasterSpell(casterAdr caster, const uint magicTypeID, const uint spel
     casterSpellAdr prev = nullptr;
     casterSpellAdr current = caster->spells;
 
-    while (current != nullptr &&
-           (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
+    while (current != nullptr && (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
         prev = current;
         current = current->next;
     }
@@ -301,9 +293,23 @@ casterSpellAdr findCasterSpell(casterAdr caster, const uint magicTypeID, const u
     }
 
     casterSpellAdr current = caster->spells;
-    while (current != nullptr &&
-           (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
+    while (current != nullptr && (current->info.magicTypeID != magicTypeID || current->info.id != spellID)) {
         current = current->next;
+    }
+    return current;
+}
+
+casterSpellAdr findMagicSpell(const CasterList &L, const uint casterID, const uint selection) {
+    casterAdr caster = findCaster(L, casterID);
+    if (caster == nullptr || selection == 0) {
+        return nullptr;
+    }
+
+    uint currentIdx = 1;
+    casterSpellAdr current = caster->spells;
+    while (current != nullptr && currentIdx < selection) {
+        current = current->next;
+        currentIdx++;
     }
     return current;
 }
@@ -320,77 +326,6 @@ uint countCasterSpells(casterAdr caster) {
         current = current->next;
     }
     return total;
-}
-
-void createPriorityQueue(PriorityQueue &Q) {
-    Q.first = nullptr;
-}
-
-bool isPriorityQueueEmpty(const PriorityQueue &Q) {
-    return Q.first == nullptr;
-}
-
-pqAdr createElmPriorityQueue(const MagicSpell &spell, const int priority) {
-    pqAdr node = new ElmPriorityQueue;
-    node->info = spell;
-    node->priority = priority;
-    node->next = nullptr;
-    return node;
-}
-
-void deallocateElmPriorityQueue(pqAdr &node) {
-    if (node != nullptr) {
-        delete node;
-        node = nullptr;
-    }
-}
-
-void enqueue(PriorityQueue &Q, const MagicSpell &spell, const int priority) {
-    pqAdr node = createElmPriorityQueue(spell, priority);
-
-    if (Q.first == nullptr || Q.first->priority < priority) {
-        node->next = Q.first;
-        Q.first = node;
-    } else {
-        pqAdr current = Q.first;
-        while (current->next != nullptr && current->next->priority >= priority) {
-            current = current->next;
-        }
-        node->next = current->next;
-        current->next = node;
-    }
-}
-
-bool dequeue(PriorityQueue &Q, MagicSpell &spell) {
-    if (Q.first == nullptr) {
-        return false;
-    }
-
-    pqAdr node = Q.first;
-    spell = node->info;
-    Q.first = node->next;
-    node->next = nullptr;
-    deallocateElmPriorityQueue(node);
-    return true;
-}
-
-void printPriorityQueue(const PriorityQueue &Q) {
-    pqAdr current = Q.first;
-    if (current == nullptr) {
-        cout << "(Priority Queue kosong)" << endl;
-        return;
-    }
-
-    uint num = 1;
-    while (current != nullptr) {
-        cout << num << ". " << current->info.name
-             << " [Priority: " << current->priority
-             << ", Min Prof: " << current->info.proficiency
-             << ", Cost: " << current->info.cost
-             << ", ATK: " << current->info.atk << "]" << endl;
-        current = current->next;
-        num++;
-    }
 }
 
 PriorityQueue getSpellQueue(casterAdr caster) {
@@ -418,10 +353,32 @@ void printCasterSpell(casterSpellAdr casterSpell) {
         return;
     }
 
-    cout << "    - " << casterSpell->info.name
-         << " [Min Prof: " << casterSpell->info.proficiency
-         << ", Cost: " << casterSpell->info.cost
-         << ", ATK: " << casterSpell->info.atk << "]" << endl;
+    cout << "    - " << casterSpell->info.name << " [Min Prof: " << casterSpell->info.proficiency
+         << ", Cost: " << casterSpell->info.cost << ", ATK: " << casterSpell->info.atk << "]" << endl;
+}
+
+void printMagicSpellFromCaster(casterAdr caster) {
+    if (caster == nullptr) {
+        return;
+    }
+
+    // Nomornya urutan di list caster (bukan ID spell), biar cocok sama findMagicSpell(casterList, casterID, selection)
+    uint number = 1;
+    casterSpellAdr current = caster->spells;
+    while (current != nullptr) {
+        const MagicSpell &spell = current->info;
+
+        cout << number << ". " << spell.name << " - " << spell.description << "\n"
+             << "        Min.Proficiency: " << spell.proficiency << " | Cost: " << spell.cost << " | ";
+        if (spell.atk < 0) {
+            cout << "Restores " << -spell.atk << " HP" << endl;
+        } else {
+            cout << "Deals " << spell.atk << " damage" << endl;
+        }
+
+        current = current->next;
+        number++;
+    }
 }
 
 void printCasterSet(casterAdr caster) {
@@ -457,3 +414,4 @@ void printAllCasterSets(const CasterList &L) {
         current = current->next;
     }
 }
+ 

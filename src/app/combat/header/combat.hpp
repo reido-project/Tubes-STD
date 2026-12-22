@@ -9,6 +9,9 @@
 #include "../../../caster/header/MLL.hpp"
 #include "../queue/queue.hpp"
 
+#include <algorithm>
+#include <string>
+
 using std::min;
 using std::to_string;
 
@@ -17,6 +20,7 @@ private:
     // Settingan combat
     const double DR_DIVISOR = 1500.0;
     const double DR_CAP = 0.5;
+    const double HEAL_THRESHOLD = 0.4;
 
     // Data
     const CasterList &casterList;
@@ -32,13 +36,14 @@ private:
 
     bool selectSpell();
     bool autoSelectSpell();
-    bool resolveAttacks();
+    bool resolveAttacks(bool isCounter);
+    int calculateDamage(const MagicSpell &spell, const Caster &target) const;
     static string resolveMessage(const string &caster, const string &target, const string &spell, int damage);
 
 public:
     explicit Combat(const CasterList &casterList, uint playerID, uint enemyID);
-    ~Combat() = default;
+    Combat(const Combat &) = delete;
+    ~Combat();
 };
-
 
 #endif //STRUKDAT_COMBAT_HPP

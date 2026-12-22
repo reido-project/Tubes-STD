@@ -10,7 +10,7 @@
 using namespace std;
 
 struct ElmQueue;
-typedef ElmQueue* address;
+typedef ElmQueue *address;
 
 struct ElmQueue {
     string info;

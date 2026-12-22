@@ -5,6 +5,10 @@
 #include "header/combatMenu.hpp"
 #include "../../util/util.hpp"
 
+#include <limits>
+
+#include "header/combat.hpp"
+
 CombatMenu::CombatMenu(CasterList &casterList) : casterList(casterList) {}
 
 void CombatMenu::showCombatMenu() {
@@ -14,36 +18,34 @@ void CombatMenu::showCombatMenu() {
         cout << "=== Combat Menu ===";
         cout << "\n  1. Select Player";
         if (playerID > 0) {
-            if (const auto result = findCaster(casterList, playerID); result == nullptr) {
+            if (const auto result = findCaster(casterList, playerID); result != nullptr) {
                 cout << " - Selected: " << result->info.name;
             }
         }
         cout << "\n  2. Select Enemy";
         if (enemyID > 0) {
-            if (const auto result = findCaster(casterList, playerID); result == nullptr) {
+            if (const auto result = findCaster(casterList, enemyID); result != nullptr) {
                 cout << " - Selected: " << result->info.name;
             }
         }
-        cout << "\n  3. Start Battle"
-         << "\n  0. Return"
-         << "> Select Option: ";
-        int choice;
+        cout << "\n  3. Start Battle" << "\n  0. Return" << "> Select Option: ";
+        int choice = 0;
         cin >> choice;
 
         switch (choice) {
-            case 1:
-                selectPlayer();
-                break;
-            case 2:
-                selectEnemy();
-                break;
-            case 3:
-                startBattle();
-                break;
-            case 0:
-                isRunning = false;
-            default:
-                continue;
+        case 1:
+            selectPlayer();
+            break;
+        case 2:
+            selectEnemy();
+            break;
+        case 3:
+            startBattle();
+            break;
+        case 0:
+            isRunning = false;
+        default:
+            continue;
         }
     }
 }
@@ -76,8 +78,7 @@ void CombatMenu::selectPlayer() {
 
         if (const auto result = findCaster(casterList, selectedPlayer); result == nullptr) {
             error = "Invalid Character ID";
-        }
-        else {
+        } else {
             playerID = selectedPlayer;
             isRunning = false;
         }
@@ -112,14 +113,16 @@ void CombatMenu::selectEnemy() {
 
         if (const auto result = findCaster(casterList, selectedPlayer); result == nullptr) {
             error = "Invalid Character ID";
-        }
-        else {
+        } else {
             enemyID = selectedPlayer;
             isRunning = false;
         }
     }
 }
 
-void CombatMenu::startBattle() {
-
+void CombatMenu::startBattle() const {
+    if (playerID == 0 || enemyID == 0) {
+        return;
+    }
+    Combat battle(casterList, playerID, enemyID);
 }

@@ -22,12 +22,13 @@ struct MagicSpell {
     uint id = 1;
     uint magicTypeID;
     string name;
-    bool isCasterEnemy;
-    bool isTargetEnemy;
     string description;
     uint proficiency = 1;
     uint cost;
-    uint atk;
+    int atk;
+
+    bool isCasterEnemy;
+    bool isTargetEnemy;
 };
 
 #endif //STRUKDAT_MAGIC_HPP

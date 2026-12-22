@@ -16,4 +16,10 @@ add_executable(Strukdat src/main.cpp
         src/app/combat/combat.cpp
         src/app/combat/header/combat.hpp
         src/app/combat/queue/queue.cpp
-        src/app/combat/queue/queue.hpp)
+        src/app/combat/queue/queue.hpp
+        src/app/caster/casterMenu.cpp
+        src/app/caster/header/casterMenu.hpp
+        src/caster/priorityQueue.cpp
+        src/caster/header/priorityQueue.hpp
+        src/util/input.cpp
+        src/util/input.hpp)

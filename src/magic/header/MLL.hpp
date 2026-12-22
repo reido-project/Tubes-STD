@@ -11,8 +11,8 @@
 using std::cout;
 using std::endl;
 
-typedef MagicType &typeInfo;
-typedef MagicSpell &spellInfo;
+typedef MagicType typeInfo;
+typedef MagicSpell spellInfo;
 
 typedef struct ElmMagicType *typeAdr;
 typedef struct ElmMagicSpell *spellAdr;
@@ -32,14 +32,15 @@ struct List {
     typeAdr first;
 };
 
-typeAdr createMagicType(const string &name, const string &desc, uint level);
+typeAdr createMagicType(uint id, const string &name, const string &desc, uint level);
 void insertMagicType(List &L, typeAdr type);
 typeAdr findMagicType(const List &L, uint id);
 void printMagicType(typeAdr magicType);
 void printMagicType(const List &L, uint magicTypeID);
 void printAllMagicTypes(const List &L);
 
-spellAdr createMagicSpell(uint magicTypeID, const string &name, uint target, const string &desc, uint proficiency, uint cost, uint dmg);
+spellAdr createMagicSpell(uint id, uint magicTypeID, const string &name, const string &desc, uint proficiency,
+                          uint cost, int dmg);
 void insertMagicSpell(const List &L, spellAdr spell);
 spellAdr findMagicSpell(const List &L, uint magicTypeID, uint magicSpellID);
 void printMagicSpell(typeAdr magicType, spellAdr magicSpell);

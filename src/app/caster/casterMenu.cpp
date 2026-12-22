@@ -1,49 +1,5 @@
 #include "header/casterMenu.hpp"
-
-// Helper sederhana: mengubah string angka positif menjadi int (-1 jika tidak valid)
-static int parsePositiveInt(const string &text) {
-    if (text.empty()) {
-        return -1;
-    }
-
-    int result = 0;
-    for (size_t i = 0; i < text.length(); i++) {
-        if (text[i] < '0' || text[i] > '9') {
-            return -1;
-        }
-        result = result * 10 + (text[i] - '0');
-    }
-    return result;
-}
-
-// Helper sederhana: membaca angka uint yang valid dari cin
-static uint readUint(const string &prompt) {
-    int value = -1;
-    string line;
-
-    while (value < 0) {
-        cout << prompt;
-        getline(cin, line);
-        value = parsePositiveInt(line);
-        if (value < 0) {
-            cout << "Input harus berupa angka positif (>= 0)." << endl;
-        }
-    }
-    return (uint)value;
-}
-
-// Helper sederhana: membaca string yang tidak kosong
-static string readNonEmptyString(const string &prompt) {
-    string line;
-    while (true) {
-        cout << prompt;
-        getline(cin, line);
-        if (!line.empty()) {
-            return line;
-        }
-        cout << "Input tidak boleh kosong." << endl;
-    }
-}
+#include "../../util/input.hpp"
 
 // Helper sederhana: mengambil node MagicType berdasarkan nomor urut tampilan (1..N)
 static typeAdr getMagicTypeByIndex(const List &magicList, const int index) {
@@ -165,8 +121,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
             cout << "(Belum ada spell pada Magic Type ini)" << endl;
         }
         while (r != nullptr) {
-            cout << num << ". " << r->info.name
-                 << " (Proficiency: " << r->info.proficiency << ")";
+            cout << num << ". " << r->info.name << " (Proficiency: " << r->info.proficiency << ")";
 
             if (findCasterSpell(caster, r->info.magicTypeID, r->info.id) != nullptr) {
                 cout << " [Selected]";
@@ -221,8 +176,8 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
                 cout << "Kuota maksimal " << MAX_CASTER_SPELLS << " spell sudah penuh!" << endl;
             } else if (caster->info.magicProficiency < target->info.proficiency) {
                 cout << "Magic Proficiency tidak mencukupi untuk " << target->info.name
-                     << " (Butuh: " << target->info.proficiency
-                     << ", Kamu: " << caster->info.magicProficiency << ")." << endl;
+                     << " (Butuh: " << target->info.proficiency << ", Kamu: " << caster->info.magicProficiency << ")."
+                     << endl;
             } else {
                 casterSpellAdr newSpell = createCasterSpell(target->info);
                 if (insertCasterSpell(caster, newSpell)) {
@@ -244,8 +199,8 @@ void selectCharacterMagicType(casterAdr caster, const List &magicList) {
 
     string choice;
     while (true) {
-        cout << "\n=== Select Magic Type For Spells (Total Spell: "
-             << countCasterSpells(caster) << "/" << MAX_CASTER_SPELLS << ") ===" << endl;
+        cout << "\n=== Select Magic Type For Spells (Total Spell: " << countCasterSpells(caster) << "/"
+             << MAX_CASTER_SPELLS << ") ===" << endl;
         cout << "0. Finish" << endl;
 
         for (uint i = 0; i < caster->info.magicTypeCount; i++) {
@@ -300,7 +255,7 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
     uint magicProficiency = readUint("Input Magic Proficiency: ");
 
     // side default false (player)
-    casterAdr newCaster = createCaster(name, false, hp, def, magicEnergy, magicProficiency);
+    casterAdr newCaster = createCaster(name, hp, def, magicEnergy, magicProficiency);
 
     inputMagicType(newCaster, magicList);
     if (newCaster->info.magicTypeCount == 0) {

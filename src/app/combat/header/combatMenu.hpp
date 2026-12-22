@@ -8,8 +8,8 @@
 #include <iostream>
 #include "../../../caster/header/MLL.hpp"
 
-using std::cout;
 using std::cin;
+using std::cout;
 using std::endl;
 using std::string;
 
@@ -26,8 +26,7 @@ public:
     void showCombatMenu();
     void selectPlayer();
     void selectEnemy();
-    void startBattle();
+    void startBattle() const;
 };
-
 
 #endif //STRUKDAT_COMBATMENU_HPP

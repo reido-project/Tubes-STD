@@ -4,6 +4,7 @@
 #include <iostream>
 #include "caster.hpp"
 #include "../../magic/header/magic.hpp"
+#include "priorityQueue.hpp"
 
 using namespace std;
 
@@ -28,22 +29,9 @@ struct CasterList {
     casterAdr first;
 };
 
-// Priority Queue untuk MagicSpell
-typedef struct ElmPriorityQueue *pqAdr;
-
-struct ElmPriorityQueue {
-    MagicSpell info;
-    int priority;
-    pqAdr next;
-};
-
-struct PriorityQueue {
-    pqAdr first;
-};
-
 // Primitif List & Parent (Caster)
 void createCasterList(CasterList &L);
-casterAdr createCaster(const string &name, bool side, uint hp, uint def, uint magicEnergy, uint magicProficiency);
+casterAdr createCaster(const string &name, uint hp, uint def, uint magicEnergy, uint magicProficiency);
 void deallocateCaster(casterAdr &caster);
 void insertCaster(CasterList &L, casterAdr caster);
 casterAdr findCaster(const CasterList &L, uint id);
@@ -58,25 +46,20 @@ bool addCasterMagicType(casterAdr caster, uint magicTypeID);
 bool removeCasterMagicType(casterAdr caster, uint magicTypeID);
 
 // Primitif Child (MagicSpellCaster)
-casterSpellAdr createCasterSpell(const MagicSpell &spell);
+casterSpellAdr createCasterSpell(const MagicSpell& spell);
 void deallocateCasterSpell(casterSpellAdr &spell);
 bool insertCasterSpell(casterAdr caster, casterSpellAdr spell);
 bool deleteCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
 void deleteCasterSpellsByType(casterAdr caster, uint magicTypeID);
 casterSpellAdr findCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
+casterSpellAdr findMagicSpell(const CasterList &L, uint casterID, uint selection);
 uint countCasterSpells(casterAdr caster);
 void printCasterSpell(casterSpellAdr casterSpell);
 void printCasterSet(casterAdr caster);
+void printMagicSpellFromCaster(casterAdr caster);
 void printAllCasterSets(const CasterList &L);
 
 // Primitif Priority Queue & Filter Spell
-void createPriorityQueue(PriorityQueue &Q);
-bool isPriorityQueueEmpty(const PriorityQueue &Q);
-pqAdr createElmPriorityQueue(const MagicSpell &spell, int priority);
-void deallocateElmPriorityQueue(pqAdr &node);
-void enqueue(PriorityQueue &Q, const MagicSpell &spell, int priority);
-bool dequeue(PriorityQueue &Q, MagicSpell &spell);
-void printPriorityQueue(const PriorityQueue &Q);
 PriorityQueue getSpellQueue(casterAdr caster);
 
 #endif //STRUKDAT_CASTER_MLL_HPP
