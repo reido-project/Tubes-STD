@@ -25,7 +25,7 @@ add_executable(Strukdat src/main.cpp
         src/util/header/input.hpp)
 
 # miniaudio di-vendor, SYSTEM biar warning-nya gak ikut nongol
-target_include_directories(Strukdat SYSTEM PRIVATE libs/miniaudio)
+target_include_directories(Strukdat SYSTEM PRIVATE third_party/miniaudio)
 
 find_package(Threads REQUIRED)
 target_link_libraries(Strukdat PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
@@ -33,7 +33,24 @@ if (UNIX AND NOT APPLE)
     target_link_libraries(Strukdat PRIVATE m)
 endif ()
 
-# Copy assets ke sebelah executable tiap build, jadi ganti mp3 gak perlu clean
-add_custom_target(copy_assets ALL
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Strukdat>/assets)
+if (WIN32)
+    # Semua MP3 ditanam ke .exe lewat assets.rc
+    enable_language(RC)
+    target_sources(Strukdat PRIVATE assets.rc)
+    file(GLOB MUSIC_FILES ${CMAKE_SOURCE_DIR}/assets/*.mp3)
+    set_source_files_properties(assets.rc PROPERTIES OBJECT_DEPENDS "${MUSIC_FILES}")
+
+    # Static link biar gak minta DLL tambahan di komputer lain
+    if (MSVC)
+        set_property(TARGET Strukdat PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    else ()
+        target_link_options(Strukdat PRIVATE -static)
+    endif ()
+else ()
+    target_compile_definitions(Strukdat PRIVATE ASSET_ROOT="${CMAKE_SOURCE_DIR}/")
+
+    # Copy assets ke sebelah executable tiap build
+    add_custom_target(copy_assets ALL
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:Strukdat>/assets)
+endif ()

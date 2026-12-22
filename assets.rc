@@ -1,0 +1,7 @@
+// MP3 yang ditanam ke dalam .exe
+MENU_MP3     RCDATA "assets/menu.mp3"
+CREATION_MP3 RCDATA "assets/creation.mp3"
+BATTLE_MP3   RCDATA "assets/battle.mp3"
+WIN_MP3      RCDATA "assets/win.mp3"
+LOSE_MP3     RCDATA "assets/lose.mp3"
+DRAW_MP3     RCDATA "assets/draw.mp3"

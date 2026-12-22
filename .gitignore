@@ -1,6 +1,7 @@
 # ==========================================
 # Build & CMake Artifacts
 # ==========================================
+build-*/
 build/
 cmake-build-*/
 CMakeFiles/
