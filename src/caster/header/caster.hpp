@@ -16,6 +16,7 @@ struct Caster {
     bool side = false; // false (0) = player, true (1) = enemy
     uint hp = 0;
     uint def = 0;
+    bool isGuarding = false; // true dari skip turn sampai gilirannya mulai lagi
     uint magicEnergy = 0;
     uint magicProficiency = 0;
     uint magicTypeIDs[MAX_CASTER_MAGIC_TYPES] = {};

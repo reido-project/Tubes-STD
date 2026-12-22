@@ -4,7 +4,9 @@
 
 #include "queue.hpp"
 
+#include <chrono>
 #include <iostream>
+#include <thread>
 
 void enqueue(Queue &Q, const string &info) {
     const auto p = new ElmQueue{info, nullptr, nullptr};
@@ -39,10 +41,25 @@ string dequeue(Queue &Q) {
     return info;
 }
 
-void printQueue(const Queue &Q) {
+void printQueue(const Queue &Q, const bool delayLast) {
+    // Cari awal dari 2 entry terakhir (baris pemisah gak dihitung)
+    address delayFrom = nullptr;
+    int found = 0;
+    for (address p = Q.last; delayLast && p != nullptr && found < 2; p = p->prev) {
+        if (p->info != "\n") {
+            delayFrom = p;
+            found++;
+        }
+    }
+
     address q = Q.first;
+    bool isDelaying = false;
 
     while (q != nullptr) {
+        isDelaying = isDelaying || q == delayFrom;
+        if (isDelaying && q->info != "\n") {
+            this_thread::sleep_for(chrono::milliseconds(750));
+        }
         cout << q->info << endl;
         q = q->next;
     }

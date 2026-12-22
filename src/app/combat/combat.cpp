@@ -28,10 +28,10 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
         clearTerminal();
         bool spellSelected;
 
-        // Regen di awal giliran, mentok di energy awal
+        // Awal giliran: guard dari skip hilang, energy regen
         Caster &actor = isPlayerTurn ? player : enemy;
-        const uint maxEnergy = findCaster(casterList, actor.id)->info.magicEnergy;
-        actor.magicEnergy = (min)(actor.magicEnergy + ENERGY_REGEN, maxEnergy);
+        actor.isGuarding = false;
+        restoreEnergy(actor, ENERGY_REGEN);
 
         if (isPlayerTurn) {
             spellSelected = selectSpell();
@@ -66,7 +66,7 @@ Combat::Combat(const CasterList &casterList, const uint playerID, const uint ene
     }
 
     clearTerminal();
-    printQueue(Q);
+    printQueue(Q, true);
 
     cout << "\n"
          << message << "\n\n"
@@ -80,24 +80,47 @@ Combat::~Combat() {
     }
 }
 
+void Combat::restoreEnergy(Caster &caster, const uint amount) const {
+    // Mentok di energy awal
+    const uint maxEnergy = findCaster(casterList, caster.id)->info.magicEnergy;
+    caster.magicEnergy = (min)(caster.magicEnergy + amount, maxEnergy);
+}
+
+void Combat::skipTurn(Caster &caster) {
+    caster.isGuarding = true;
+    enqueue(Q, caster.name + " skips, saves energy and guards.");
+
+    // Dua giliran skip berturut-turut = dua-duanya skip
+    if (++skipStreak == 2) {
+        restoreEnergy(player, STALEMATE_REGEN);
+        restoreEnergy(enemy, STALEMATE_REGEN);
+        enqueue(Q, "Both sides held back! Each recovers up to " + to_string(STALEMATE_REGEN) + " Magic Energy.");
+        skipStreak = 0;
+    }
+}
+
 bool Combat::selectSpell(const bool isFinalCounter) {
     string error;
     bool isRunning = true;
     bool isSuccess = false;
+    bool isNewTurn = true; // jeda log cuma sekali, bukan tiap salah input
 
     while (isRunning) {
         clearTerminal();
-        printQueue(Q);
+        printQueue(Q, isNewTurn);
+        isNewTurn = false;
         if (isFinalCounter) {
             cout << "!! " << enemy.name << "'s spell will finish you. Last counter! !!\n" << endl;
         }
-        cout << player.name << " (You) HP: " << player.hp << " | Magic Energy: " << player.magicEnergy << "\n"
-             << enemy.name << " (Enemy) HP: " << enemy.hp << " | Magic Energy: " << enemy.magicEnergy << "\n"
+        cout << player.name << " (You) HP: " << player.hp << " | DEF: " << player.def << " | Magic Energy: " << player.magicEnergy
+             << (player.isGuarding ? " [Guard]" : "") << "\n"
+             << enemy.name << " (Enemy) HP: " << enemy.hp << " | DEF: " << enemy.def << " | Magic Energy: " << enemy.magicEnergy
+             << (enemy.isGuarding ? " [Guard]" : "") << "\n"
              << "\n== Pick Your Spell ==" << endl;
         const auto playerNode = findCaster(casterList, player.id);
         printMagicSpellFromCaster(playerNode);
         const uint skipOption = countCasterSpells(playerNode) + 1;
-        cout << skipOption << ". Skip turn (save energy)" << endl;
+        cout << skipOption << ". Skip turn (save energy, +15% damage reduction)" << endl;
         cout << "\n0. Abort Battle" << endl;
         if (!error.empty()) {
             cout << "\n" << error << "\n" << endl;
@@ -121,7 +144,7 @@ bool Combat::selectSpell(const bool isFinalCounter) {
         }
 
         if (selection == skipOption) {
-            enqueue(Q, player.name + " skips and saves energy.");
+            skipTurn(player);
             isSuccess = true;
             isRunning = false;
             continue;
@@ -137,6 +160,7 @@ bool Combat::selectSpell(const bool isFinalCounter) {
             player.magicEnergy -= selectedSpell->info.cost;
             selectedSpell->info.isCasterEnemy = false;
             spellQueue[spellQueueSize++] = selectedSpell->info;
+            skipStreak = 0;
             isSuccess = true;
             isRunning = false;
         }
@@ -148,7 +172,7 @@ bool Combat::selectSpell(const bool isFinalCounter) {
 int Combat::calculateDamage(const MagicSpell &spell, const Caster &target) const {
     double damageReduction = 0.0;
     if (spell.atk > 0) {
-        damageReduction = (min)(DR_CAP, target.def / DR_DIVISOR);
+        damageReduction = (min)(DR_CAP, target.def / DR_DIVISOR + (target.isGuarding ? GUARD_DR : 0.0));
     }
     return static_cast<int>(spell.atk * (1.0 - damageReduction));
 }
@@ -212,8 +236,9 @@ bool Combat::autoSelectSpell() {
         enemy.magicEnergy -= choice->cost;
         choice->isCasterEnemy = true;
         spellQueue[spellQueueSize++] = *choice;
-    } else if (!isCounter) {
-        enqueue(Q, enemy.name + " skips and saves energy.");
+        skipStreak = 0;
+    } else {
+        skipTurn(enemy);
     }
 
     isPlayerTurn = !isPlayerTurn;
@@ -243,14 +268,16 @@ bool Combat::resolveAttacks(const bool isCounter) {
             return true;
         }
 
+        // Yang di-log perubahan HP beneran (bukan overkill / heal lewat batas)
+        const int hpLost = static_cast<int>(target.hp) - static_cast<int>(finalHP);
         target.hp = finalHP;
 
         string log = caster.name + " casted " + spell.name + "! ";
 
         if (totalDamage >= 0) {
-            log += "Dealt " + to_string(totalDamage) + " damage to ";
+            log += "Dealt " + to_string(hpLost) + " damage to ";
         } else {
-            log += "Restored " + to_string(-totalDamage) + " HP to ";
+            log += "Restored " + to_string(-hpLost) + " HP to ";
         }
 
         if (caster.name != target.name) {

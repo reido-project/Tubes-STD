@@ -25,6 +25,6 @@ struct Queue {
 
 void enqueue(Queue &Q, const string &info);
 string dequeue(Queue &Q);
-void printQueue(const Queue &Q);
+void printQueue(const Queue &Q, bool delayLast = false);
 
 #endif //STRUKDAT_QUEUE_HPP
