@@ -51,10 +51,12 @@ bool insertCasterSpell(casterAdr caster, casterSpellAdr spell);
 bool deleteCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
 void deleteCasterSpellsByType(casterAdr caster, uint magicTypeID);
 casterSpellAdr findCasterSpell(casterAdr caster, uint magicTypeID, uint spellID);
+// Spell generic (Iasis) ada di tiap magic type dengan ID beda, jadi dicocokin lewat nama
+casterSpellAdr findCasterSpellByName(casterAdr caster, const string &name);
 casterSpellAdr findMagicSpell(const CasterList &L, uint casterID, uint selection);
 uint countCasterSpells(casterAdr caster);
 void printCasterSpell(casterSpellAdr casterSpell);
 void printCasterSet(casterAdr caster);
-void printMagicSpellFromCaster(casterAdr caster, uint energy, uint proficiency, bool showDetails);
+void printMagicSpellFromCaster(casterAdr caster, uint energy, uint proficiency, const uint *cooldowns, bool showDetails);
 
 #endif //STRUKDAT_CASTER_MLL_HPP

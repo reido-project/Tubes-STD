@@ -25,51 +25,51 @@ static void seedMagic(List &L) {
     MagicSpell spells[] = {
         // Fire
         {1, 1, "Pyr", "Ignites existing flames and directs them toward the target.", 1, 12000, 90},
-        {2, 1, "Phlox", "Creates a concentrated burst of fire that burns the target.", 1, 18000, 125},
-        {3, 1, "Kausis", "Engulfs the target in flames, inflicting sustained burning damage.", 2, 35000, 210},
-        {4, 1, "Ekpyrosis", "Triggers an intense combustion that releases a powerful explosion.", 2, 55000, 300},
-        {5, 1, "Pyrphoros", "Unleashes an overwhelming torrent of flames over a wide area.", 3, 95000, 450},
-        {6, 1, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
+        {2, 1, "Phlox", "Creates a concentrated burst of fire that burns the target.", 1, 18000, 130},
+        {3, 1, "Kausis", "Engulfs the target in flames, inflicting sustained burning damage.", 2, 35000, 240},
+        {4, 1, "Ekpyrosis", "Triggers an intense combustion that releases a powerful explosion.", 2, 55000, 360},
+        {5, 1, "Pyrphoros", "Unleashes an overwhelming torrent of flames over a wide area.", 3, 95000, 580},
+        {6, 1, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250},
 
         // Thermal
-        {7, 2, "Thermotis", "Raises the temperature of a target, causing thermal damage.", 1, 16000, 85},
-        {8, 2, "Hyperthermia", "Rapidly increases the target's temperature, inflicting severe thermal damage.", 1, 22000, 130},
-        {9, 2, "Therapeia", "Manipulates thermal energy to accelerate heat-dependent biological processes.", 2, 40000, 220},
-        {10, 2, "Thermopylae", "Creates an extreme thermal zone that damages everything within its reach.", 2, 65000, 320},
-        {11, 2, "Aitherion", "Releases an overwhelming wave of thermal energy across a large area.", 3, 110000, 480},
-        {12, 2, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
+        {7, 2, "Thermotis", "Raises the temperature of a target, causing thermal damage.", 1, 16000, 110},
+        {8, 2, "Hyperthermia", "Rapidly increases the target's temperature, inflicting severe thermal damage.", 1, 22000, 150},
+        {9, 2, "Therapeia", "Manipulates thermal energy to accelerate heat-dependent biological processes.", 2, 40000, 260},
+        {10, 2, "Thermopylae", "Creates an extreme thermal zone that damages everything within its reach.", 2, 65000, 410},
+        {11, 2, "Aitherion", "Releases an overwhelming wave of thermal energy across a large area.", 3, 110000, 650},
+        {12, 2, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250},
 
         // Electro
-        {13, 3, "Astrape", "Generates a small electrical discharge that strikes the target.", 1, 16000, 95},
-        {14, 3, "Keraunos", "Summons a powerful lightning bolt that strikes the target.", 1, 24000, 145},
-        {15, 3, "Energeia", "Overloads the target with electrical energy, disrupting its physical functions.", 2, 45000, 240},
-        {16, 3, "Keraunobolos", "Unleashes a massive electrical discharge capable of striking multiple targets.", 2, 70000, 340},
-        {17, 3, "Astrape Megale", "Releases an immense electrical discharge with devastating destructive force.", 3, 120000, 500},
-        {18, 3, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
+        {13, 3, "Astrape", "Generates a small electrical discharge that strikes the target.", 1, 16000, 110},
+        {14, 3, "Keraunos", "Summons a powerful lightning bolt that strikes the target.", 1, 24000, 160},
+        {15, 3, "Energeia", "Overloads the target with electrical energy, disrupting its physical functions.", 2, 45000, 290},
+        {16, 3, "Keraunobolos", "Unleashes a massive electrical discharge capable of striking multiple targets.", 2, 70000, 440},
+        {17, 3, "Astrape Megale", "Releases an immense electrical discharge with devastating destructive force.", 3, 120000, 710},
+        {18, 3, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250},
 
         // Darkness
-        {19, 4, "Skia", "Distorts the propagation of light to conceal the caster from enemy sight.", 1, 18000, 100},
-        {20, 4, "Skotodinos", "Distorts optical information around the target, impairing its perception.", 1, 26000, 150},
-        {21, 4, "Phantasma", "Creates false visual information that confuses the target before striking.", 2, 50000, 250},
-        {22, 4, "Aphanismos", "Manipulates light absorption to conceal objects and disrupt enemy perception.", 2, 75000, 350},
-        {23, 4, "Nyktomachia", "Corrupts optical information across a large area, overwhelming enemy perception.", 3, 130000, 520},
-        {24, 4, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
+        {19, 4, "Skia", "Distorts the propagation of light to conceal the caster from enemy sight.", 1, 18000, 120},
+        {20, 4, "Skotodinos", "Distorts optical information around the target, impairing its perception.", 1, 26000, 170},
+        {21, 4, "Phantasma", "Creates false visual information that confuses the target before striking.", 2, 50000, 310},
+        {22, 4, "Aphanismos", "Manipulates light absorption to conceal objects and disrupt enemy perception.", 2, 75000, 460},
+        {23, 4, "Nyktomachia", "Corrupts optical information across a large area, overwhelming enemy perception.", 3, 130000, 750},
+        {24, 4, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250},
 
         // Chaos
-        {25, 5, "Tyche", "Slightly alters probability to increase the likelihood of a successful strike.", 1, 25000, 110},
-        {26, 5, "Atychia", "Manipulates probability to cause an unlikely harmful event to occur.", 1, 35000, 170},
-        {27, 5, "Symptoma", "Forces a chain of improbable coincidences that results in damage to the target.", 2, 65000, 280},
-        {28, 5, "Ananke", "Suppresses favorable outcomes for the target, increasing the likelihood of harmful events.", 2, 100000, 400},
-        {29, 5, "Paradoxon", "Distorts multiple probability distributions simultaneously, forcing an exceptionally unlikely outcome.", 3, 170000, 600},
-        {30, 5, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150},
+        {25, 5, "Tyche", "Slightly alters probability to increase the likelihood of a successful strike.", 1, 25000, 155},
+        {26, 5, "Atychia", "Manipulates probability to cause an unlikely harmful event to occur.", 1, 35000, 215},
+        {27, 5, "Symptoma", "Forces a chain of improbable coincidences that results in damage to the target.", 2, 65000, 390},
+        {28, 5, "Ananke", "Suppresses favorable outcomes for the target, increasing the likelihood of harmful events.", 2, 100000, 580},
+        {29, 5, "Paradoxon", "Distorts multiple probability distributions simultaneously, forcing an exceptionally unlikely outcome.", 3, 170000, 940},
+        {30, 5, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250},
 
         // Space
-        {31, 6, "Topos", "Manipulates the spatial position of an object, allowing it to strike the target.", 1, 30000, 120},
-        {32, 6, "Metathesis", "Alters the spatial arrangement of matter around the target, causing physical damage.", 1, 45000, 190},
-        {33, 6, "Systole", "Compresses a localized spatial region, crushing everything within it.", 2, 85000, 320},
-        {34, 6, "Apostasis", "Separates molecular structures by disregarding their conventional binding constraints.", 2, 140000, 480},
-        {35, 6, "Choroklasia", "Severely distorts spatial properties within a large region, inflicting catastrophic damage.", 3, 220000, 700},
-        {36, 6, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 18000, -150}
+        {31, 6, "Topos", "Manipulates the spatial position of an object, allowing it to strike the target.", 1, 30000, 180},
+        {32, 6, "Metathesis", "Alters the spatial arrangement of matter around the target, causing physical damage.", 1, 45000, 265},
+        {33, 6, "Systole", "Compresses a localized spatial region, crushing everything within it.", 2, 85000, 480},
+        {34, 6, "Apostasis", "Separates molecular structures by disregarding their conventional binding constraints.", 2, 140000, 770},
+        {35, 6, "Choroklasia", "Severely distorts spatial properties within a large region, inflicting catastrophic damage.", 3, 220000, 1150},
+        {36, 6, "Iasis", "Stimulates cellular recovery and metabolism, restoring the target's health.", 1, 65000, -250}
     };
 
     for (const auto &t : types) {
@@ -91,12 +91,14 @@ static void seedCasters(CasterList &casters, const List &magicList) {
         vector<uint> magicSpells;
     };
 
+    // Urutan field: name, HP, DEF, magic energy, proficiency, magic types, spells
+    // Lore: kapasitas energy ngikut proficiency. Dyranzer pengecualian kuatnya: bukan dari energy, tapi fisik & Space
     const CasterSeed seeds[] = {
-        {"Reido von Nommaire", 4200, 150, 280000, 2, {2, 4}, {7, 8, 9, 10, 12, 19, 20, 21, 22, 24}},
-        {"Apocryptia von Provilis", 3400, 90, 380000, 3, {4, 5}, {19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}},
-        {"Randel Astelier", 3900, 120, 320000, 3, {2}, {7, 8, 9, 10, 11, 12}},
-        {"Roto von Calystria", 3700, 100, 300000, 2, {3, 1}, {1, 2, 3, 4, 6, 13, 14, 15, 16, 18}},
-        {"Dyranzer von Suilope", 5200, 190, 420000, 3, {6}, {31, 32, 33, 34, 35, 36}}
+        {"Reido von Ophelius", 4200, 110, 440000, 3, {2, 4}, {7, 8, 9, 10, 11, 12, 19, 20, 21, 22, 23}},
+        {"Apocryptia von Ophelius", 4100, 100, 440000, 3, {4, 5}, {19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}},
+        {"Dyranzer von Ophelius", 5400, 260, 350000, 2, {6}, {31, 32, 33, 34, 36}},
+        {"Roto von Calystria", 4500, 100, 400000, 3, {3, 1}, {13, 14, 15, 16, 17, 18, 1, 2, 3, 4, 5}},
+        {"Randel Astelier", 3000, 75, 260000, 2, {2}, {7, 8, 9, 10, 12}}
     };
 
     for (const auto &seed : seeds) {

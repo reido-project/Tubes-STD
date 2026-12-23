@@ -10,6 +10,7 @@
 #include "../../util/header/ui.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <optional>
 #include <utility>
@@ -17,6 +18,7 @@
 using std::cin;
 using std::cout;
 using std::endl;
+using std::max;
 using std::min;
 using std::optional;
 using std::swap;
@@ -48,7 +50,8 @@ void Combat::run(const uint playerID, const uint enemyID) {
         // Tiap awal giliran: guard lepas, energy nambah
         Caster &actor = isPlayerTurn ? player : enemy;
         actor.isGuarding = false;
-        restoreEnergy(actor, ENERGY_REGEN);
+        restoreEnergy(actor, regenOf(actor));
+        tickCooldowns(isPlayerTurn);
 
         if (isPlayerTurn) {
             spellSelected = selectSpell();
@@ -63,6 +66,8 @@ void Combat::run(const uint playerID, const uint enemyID) {
         }
 
         if (resolveAttacks(false)) {
+            // Last counter juga dihitung turn
+            tickCooldowns(isPlayerTurn);
             if (isPlayerTurn) {
                 spellSelected = selectSpell(true);
             } else {
@@ -127,6 +132,19 @@ void Combat::restoreEnergy(Caster &caster, const uint amount) const {
     caster.magicEnergy = (min)(caster.magicEnergy + amount, maxEnergy);
 }
 
+uint Combat::regenOf(const Caster &caster) const {
+    const unsigned long long maxEnergy = findCaster(casterList, caster.id)->info.magicEnergy;
+    return static_cast<uint>(maxEnergy * (REGEN_BASE_PERCENT + caster.magicProficiency) / 100);
+}
+
+void Combat::tickCooldowns(const bool isPlayer) {
+    for (uint &cooldown : isPlayer ? playerCooldowns : enemyCooldowns) {
+        if (cooldown > 0) {
+            cooldown--;
+        }
+    }
+}
+
 // Label sisi di log, biar mirror match tetep kebaca
 string Combat::tag(const Caster &caster) const {
     const bool isEnemy = &caster == &enemy;
@@ -135,7 +153,7 @@ string Combat::tag(const Caster &caster) const {
 
 void Combat::printStatus(const Caster &caster, const bool isEnemy) const {
     const CasterInfo &base = findCaster(casterList, caster.id)->info;
-    const bool isLowHP = caster.hp < base.hp * HEAL_THRESHOLD;
+    const bool isLowHP = caster.hp < base.hp * LOW_HP;
     cout << ui::paint(isEnemy ? ui::RED : ui::GREEN, string(ui::BOLD) + (isEnemy ? " ENEMY  " : " YOU    ") + caster.name)
          << "   DEF " << caster.def << (caster.isGuarding ? ui::paint(ui::CYAN, "  [GUARD]") : "") << "\n"
          << "   HP      " << ui::bar(caster.hp, base.hp, isLowHP ? ui::RED : ui::GREEN) << "\n"
@@ -180,46 +198,54 @@ bool Combat::selectSpell(const bool isFinalCounter) {
 
         ui::section("PICK YOUR SPELL");
         const auto playerNode = findCaster(casterList, player.id);
-        printMagicSpellFromCaster(playerNode, player.magicEnergy, player.magicProficiency, showDetails);
-        const uint skipOption = countCasterSpells(playerNode) + 1;
-        const uint detailOption = skipOption + 1;
-        cout << "\n" << ui::padLeft(to_string(skipOption), 3) << "  Skip turn (save energy, +15% damage reduction)\n"
-             << ui::padLeft(to_string(detailOption), 3) << "  " << (showDetails ? "Hide" : "Show")
-             << " spell descriptions\n"
-             << "  0  Abort battle\n";
+        printMagicSpellFromCaster(playerNode, player.magicEnergy, player.magicProficiency, playerCooldowns,
+                                  showDetails);
+        cout << "\n [S]  Skip turn (save energy, +15% damage reduction)\n\n"
+             << " [F]  " << (showDetails ? "Hide" : "Show") << " spell descriptions\n"
+             << " [Q]  Abort battle\n";
         if (!error.empty()) {
             ui::error(error);
             error.clear();
         }
         cout << "\n";
 
-        const uint selection = readUint("> Select Spell : ");
+        const string input = readLine("> Select Spell : ");
+        // Huruf besar/kecil sama aja
+        const char command = input.size() == 1 ? static_cast<char>(std::toupper(static_cast<unsigned char>(input[0]))) : '\0';
 
-        if (selection == 0) {
+        if (command == 'Q') {
             isRunning = false;
             continue;
         }
 
-        if (selection == detailOption) {
+        if (command == 'F') {
             showDetails = !showDetails;
             continue;
         }
 
-        if (selection == skipOption) {
+        if (command == 'S') {
             skipTurn(player);
             isSuccess = true;
             isRunning = false;
             continue;
         }
 
+        // Bukan angka jadi -1, angka ngawur & 0 mental di "Invalid selection"
+        const int number = parsePositiveInt(input);
+        const uint selection = number > 0 ? static_cast<uint>(number) : 0;
+
         if (const auto selectedSpell = findMagicSpell(casterList, player.id, selection); selectedSpell == nullptr) {
             error = "Invalid selection.";
         } else if (selectedSpell->info.proficiency > player.magicProficiency) {
             error = "Your grasp of magic is too weak to invoke this spell.";
+        } else if (playerCooldowns[selection - 1] > 0) {
+            error = "That spell is still on cooldown.";
         } else if (selectedSpell->info.cost > player.magicEnergy) {
             error = "Not enough magic energy.";
         } else {
             player.magicEnergy -= selectedSpell->info.cost;
+            // +1 karena tick jalan di awal turn: prof N = absen N turn penuh
+            playerCooldowns[selection - 1] = selectedSpell->info.proficiency + 1;
             // Tandain di salinannya aja, spell asli punya caster gak usah diutak-atik
             MagicSpell &queued = spellQueue[spellQueueSize++];
             queued = selectedSpell->info;
@@ -241,74 +267,102 @@ int Combat::calculateDamage(const MagicSpell &spell, const Caster &target) const
     return static_cast<int>(spell.atk * (1.0 - damageReduction));
 }
 
+// Bot gak pake random: tiap opsi (serang, heal, skip) dikasih skor dari kondisi kedua pihak
 bool Combat::autoSelectSpell() {
-    const bool isCounter = spellQueueSize > 0;
+    const bool isCounter = spellQueueSize > 0; // counter cuma kejadian kalau serangan pending-nya fatal
     const casterAdr node = findCaster(casterList, enemy.id);
-    const uint maxHP = node->info.hp;
-    const bool isLowHP = enemy.hp < maxHP * HEAL_THRESHOLD;
+    const CasterInfo &base = node->info;
+    const CasterInfo &playerBase = findCaster(casterList, player.id)->info;
 
-    const auto isUsable = [this](const MagicSpell &s) {
-        return s.cost <= enemy.magicEnergy && s.proficiency <= enemy.magicProficiency;
-    };
-
-    // HP udah kegores tapi belum kritis: tabung dulu buat heal paling murah
-    uint reserve = 0;
-    if (!isCounter && !isLowHP && enemy.hp < maxHP && player.magicEnergy > 0) {
-        for (casterSpellAdr p = node->spells; p != nullptr; p = p->next) {
-            const MagicSpell &s = p->info;
-            if (isUsable(s) && s.atk < 0 && (reserve == 0 || s.cost < reserve)) {
-                reserve = s.cost;
-            }
-        }
-    }
-
-    optional<MagicSpell> killShot, attack, heal;
-    for (casterSpellAdr p = node->spells; p != nullptr; p = p->next) {
+    // Intip player: damage terbesar & heal terbesar yang bisa dia keluarin giliran depan
+    const uint playerRegen = isCounter ? 0 : regenOf(player);
+    const uint playerEnergy = min(player.magicEnergy + playerRegen, playerBase.magicEnergy);
+    Caster exposed = enemy;
+    exposed.isGuarding = false;
+    int threat = 0;
+    int playerHeal = 0;
+    uint i = 0;
+    for (casterSpellAdr p = findCaster(casterList, player.id)->spells; p != nullptr; p = p->next, i++) {
         const MagicSpell &s = p->info;
-        if (!isUsable(s)) {
+        // cooldown 1 bakal jadi 0 pas giliran dia mulai
+        if (playerCooldowns[i] > 1 || s.cost > playerEnergy || s.proficiency > player.magicProficiency) {
             continue;
         }
-        if (!s.isTargetEnemy) {
-            // heal disimpen sebagai atk minus, jadi cari yang paling minus
-            if (s.atk < 0 && (!heal || s.atk < heal->atk)) {
-                heal = s;
+        threat = max(threat, calculateDamage(s, exposed));
+        playerHeal = max(playerHeal, -s.atk);
+    }
+
+    // Spell terkuat yang dipunya (cooldown atau gak) jadi patokan "serangan bagus"
+    int strongest = 1;
+    for (casterSpellAdr p = node->spells; p != nullptr; p = p->next) {
+        strongest = max(strongest, calculateDamage(p->info, player));
+    }
+
+    const double danger = min(1.0, 2.5 * threat / max(1.0, static_cast<double>(enemy.hp)));
+    const double thrift = player.isGuarding ? 2 * BOT_THRIFT : BOT_THRIFT; // sayang spell gede kalau dia lagi guard
+
+    // Skor skip: nabung kalau energy tipis, guard kalau terancam
+    const double energyRatio = static_cast<double>(enemy.magicEnergy) / max(1u, base.magicEnergy);
+    double bestScore = BOT_SAVING * (1.0 - energyRatio) + BOT_GUARD * min(1.0, static_cast<double>(threat) / max(1u, enemy.hp));
+    if (skipStreak == 1) {
+        // Skip sekarang = truce. Ambil kalau bot yang lebih untung dari regen gedenya
+        const double myGain = min(STALEMATE_REGEN, base.magicEnergy - enemy.magicEnergy);
+        const double theirGain = min(STALEMATE_REGEN, playerBase.magicEnergy - player.magicEnergy);
+        bestScore += (myGain - theirGain) / STALEMATE_REGEN;
+    }
+
+    optional<uint> best, killShot, savior;
+    bool killShotIsSure = false;
+    MagicSpell chosen[MAX_CASTER_SPELLS];
+    i = 0;
+    for (casterSpellAdr p = node->spells; p != nullptr; p = p->next, i++) {
+        const MagicSpell &s = p->info;
+        chosen[i] = s;
+        if (enemyCooldowns[i] > 0 || s.cost > enemy.magicEnergy || s.proficiency > enemy.magicProficiency) {
+            continue;
+        }
+        const double price = static_cast<double>(s.cost) / max(1u, enemy.magicEnergy);
+        double score;
+
+        if (s.atk < 0) {
+            const long long healedHP = min<long long>(static_cast<long long>(enemy.hp) - s.atk, base.hp);
+            if (isCounter && healedHP > calculateDamage(spellQueue[0], enemy)) {
+                savior = i;
             }
-            continue;
-        }
-        if (s.atk <= 0) {
-            continue;
+            const double effective = static_cast<double>(healedHP - enemy.hp) / -s.atk;
+            score = BOT_CAUTION * danger * effective - thrift * price;
+        } else {
+            const int damage = calculateDamage(s, player);
+            score = static_cast<double>(damage) / strongest - thrift * price;
+
+            if (damage >= static_cast<long long>(player.hp)) {
+                // "Pasti" = player gak bisa selamat walaupun counter pake heal
+                const long long bestHP = min<long long>(static_cast<long long>(player.hp) + playerHeal, playerBase.hp);
+                const bool isSure = damage >= bestHP;
+                if (!killShot || (isSure && !killShotIsSure) ||
+                    (isSure == killShotIsSure && s.cost < chosen[*killShot].cost)) {
+                    killShot = i;
+                    killShotIsSure = isSure;
+                }
+            }
         }
 
-        const bool isFatal = calculateDamage(s, player) >= static_cast<long long>(player.hp);
-        if (isFatal && (!killShot || s.cost < killShot->cost)) {
-            killShot = s;
-        }
-        if (s.cost + reserve <= enemy.magicEnergy && (!attack || s.atk > attack->atk)) {
-            attack = s;
+        // Pas counter skip gak nyelametin apa-apa, mending tetep cast
+        if (score > bestScore || (isCounter && !best)) {
+            bestScore = score;
+            best = i;
         }
     }
 
-    // Pas last counter, heal cuma dipilih kalau beneran bikin selamat dari serangan yang pending
-    bool healSaves = false;
-    if (isCounter && heal) {
-        const long long healedHP = min<long long>(static_cast<long long>(enemy.hp) - heal->atk, maxHP);
-        healSaves = healedHP > calculateDamage(spellQueue[0], enemy);
-    }
-
-    // Selamatin diri dulu, terus bunuh, terus heal pas kritis. Sisanya nyerang atau skip
-    optional<MagicSpell> choice = attack;
-    if (healSaves) {
-        choice = heal;
-    } else if (killShot) {
-        choice = killShot;
-    } else if (!isCounter && isLowHP && heal) {
-        choice = heal;
-    }
+    // Aturan mutlak: selamatin diri, terus bunuh. Baru liat skor
+    const optional<uint> choice = savior ? savior : killShot ? killShot : best;
 
     if (choice) {
-        enemy.magicEnergy -= choice->cost;
-        choice->isCasterEnemy = true;
-        spellQueue[spellQueueSize++] = *choice;
+        MagicSpell spell = chosen[*choice];
+        enemy.magicEnergy -= spell.cost;
+        enemyCooldowns[*choice] = spell.proficiency + 1;
+        spell.isCasterEnemy = true;
+        spellQueue[spellQueueSize++] = spell;
         skipStreak = 0;
     } else {
         skipTurn(enemy);

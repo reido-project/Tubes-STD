@@ -224,7 +224,7 @@ bool insertCasterSpell(casterAdr caster, casterSpellAdr spell) {
     if (countCasterSpells(caster) >= MAX_CASTER_SPELLS) {
         return false;
     }
-    if (findCasterSpell(caster, spell->info.magicTypeID, spell->info.id) != nullptr) {
+    if (findCasterSpellByName(caster, spell->info.name) != nullptr) {
         return false;
     }
 
@@ -308,6 +308,18 @@ casterSpellAdr findCasterSpell(casterAdr caster, const uint magicTypeID, const u
     return current;
 }
 
+casterSpellAdr findCasterSpellByName(casterAdr caster, const string &name) {
+    if (caster == nullptr) {
+        return nullptr;
+    }
+
+    casterSpellAdr current = caster->spells;
+    while (current != nullptr && current->info.name != name) {
+        current = current->next;
+    }
+    return current;
+}
+
 casterSpellAdr findMagicSpell(const CasterList &L, const uint casterID, const uint selection) {
     casterAdr caster = findCaster(L, casterID);
     if (caster == nullptr || selection == 0) {
@@ -351,7 +363,8 @@ void printCasterSpell(casterSpellAdr casterSpell) {
     }
 }
 
-void printMagicSpellFromCaster(casterAdr caster, const uint energy, const uint proficiency, const bool showDetails) {
+void printMagicSpellFromCaster(casterAdr caster, const uint energy, const uint proficiency, const uint *cooldowns,
+                               const bool showDetails) {
     if (caster == nullptr) {
         return;
     }
@@ -365,8 +378,12 @@ void printMagicSpellFromCaster(casterAdr caster, const uint energy, const uint p
     while (current != nullptr) {
         const MagicSpell &spell = current->info;
         const bool isHeal = spell.atk < 0;
-        const char *problem = spell.proficiency > proficiency ? "  low prof" : spell.cost > energy ? "  no energy" : "";
-        const bool isUsable = *problem == '\0';
+        const uint cooldown = cooldowns[number - 1];
+        const string problem = spell.proficiency > proficiency ? "  low prof"
+                               : cooldown > 0                  ? "  cooldown " + std::to_string(cooldown)
+                               : spell.cost > energy           ? "  no energy"
+                                                               : "";
+        const bool isUsable = problem.empty();
         const string effect = ui::padRight((isHeal ? "HEAL " : "DMG  ") + ui::num(isHeal ? -spell.atk : spell.atk), 12);
 
         // Spell yang gak bisa dipake diredupin satu baris penuh

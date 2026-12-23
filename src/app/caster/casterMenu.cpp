@@ -178,7 +178,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
         while (r != nullptr) {
             cout << num << ". " << r->info.name << " (Proficiency: " << r->info.proficiency << ")";
 
-            if (findCasterSpell(caster, r->info.magicTypeID, r->info.id) != nullptr) {
+            if (findCasterSpellByName(caster, r->info.name) != nullptr) {
                 cout << " [Selected]";
             } else if (caster->info.magicProficiency < r->info.proficiency) {
                 cout << " [Locked]";
@@ -218,9 +218,10 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
             spellAdr target = getMagicSpellByIndex(selectedType, idx);
             if (target == nullptr) {
                 message << "Nomor spell tidak valid." << endl;
-            } else if (!deleteCasterSpell(caster, target->info.magicTypeID, target->info.id)) {
+            } else if (const auto owned = findCasterSpellByName(caster, target->info.name); owned == nullptr) {
                 message << target->info.name << " belum dipilih oleh caster." << endl;
             } else {
+                deleteCasterSpell(caster, owned->info.magicTypeID, owned->info.id);
                 message << target->info.name << " berhasil dibatalkan." << endl;
             }
         } else {
@@ -228,7 +229,7 @@ void inputMagicSpell(casterAdr caster, typeAdr selectedType) {
             spellAdr target = getMagicSpellByIndex(selectedType, idx);
             if (target == nullptr) {
                 message << "Pilihan tidak valid." << endl;
-            } else if (findCasterSpell(caster, target->info.magicTypeID, target->info.id) != nullptr) {
+            } else if (findCasterSpellByName(caster, target->info.name) != nullptr) {
                 message << target->info.name << " sudah dipilih (tidak boleh duplikat)." << endl;
             } else if (countCasterSpells(caster) >= MAX_CASTER_SPELLS) {
                 message << "Kuota maksimal " << MAX_CASTER_SPELLS << " spell sudah penuh!" << endl;
