@@ -7,6 +7,7 @@
 
 #include "../../util/header/audio.hpp"
 #include "../../util/header/input.hpp"
+#include "../../util/header/ui.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -91,14 +92,27 @@ void Combat::run(const uint playerID, const uint enemyID) {
     }
 
     clearTerminal();
-    printQueue(Q, true);
+    ui::title("BATTLE LOG");
+    cout << "\n";
+    printQueue(Q, endMusic != MENU_MUSIC);
 
     // Menang/kalah dilihat dari sisi player
     playMusic(endMusic);
 
-    cout << "\n"
-         << message << "\n\n"
-         << "\nPress [Enter] to Return..." << endl;
+    const bool isAborted = endMusic == MENU_MUSIC;
+    const char *color = endMusic == WIN_MUSIC ? ui::GREEN : endMusic == LOSE_MUSIC ? ui::RED : ui::YELLOW;
+    const string headline = endMusic == WIN_MUSIC    ? "V I C T O R Y"
+                            : endMusic == LOSE_MUSIC ? "D E F E A T"
+                            : endMusic == DRAW_MUSIC ? "D R A W"
+                                                     : "A B O R T E D";
+    cout << "\n";
+    ui::title(headline, color);
+    cout << "\n  " << (isAborted ? message : ui::paint(color, message)) << "\n";
+    ui::section("FINAL STATUS");
+    printStatus(player, false);
+    cout << "\n";
+    printStatus(enemy, true);
+    cout << "\nPress [Enter] to Return..." << endl;
     cin.get();
     playMusic(MENU_MUSIC);
 
@@ -113,15 +127,30 @@ void Combat::restoreEnergy(Caster &caster, const uint amount) const {
     caster.magicEnergy = (min)(caster.magicEnergy + amount, maxEnergy);
 }
 
+// Label sisi di log, biar mirror match tetep kebaca
+string Combat::tag(const Caster &caster) const {
+    const bool isEnemy = &caster == &enemy;
+    return ui::paint(isEnemy ? ui::RED : ui::GREEN, (isEnemy ? "[ENEMY] " : "[YOU]   ") + caster.name);
+}
+
+void Combat::printStatus(const Caster &caster, const bool isEnemy) const {
+    const CasterInfo &base = findCaster(casterList, caster.id)->info;
+    const bool isLowHP = caster.hp < base.hp * HEAL_THRESHOLD;
+    cout << ui::paint(isEnemy ? ui::RED : ui::GREEN, string(ui::BOLD) + (isEnemy ? " ENEMY  " : " YOU    ") + caster.name)
+         << "   DEF " << caster.def << (caster.isGuarding ? ui::paint(ui::CYAN, "  [GUARD]") : "") << "\n"
+         << "   HP      " << ui::bar(caster.hp, base.hp, isLowHP ? ui::RED : ui::GREEN) << "\n"
+         << "   Energy  " << ui::bar(caster.magicEnergy, base.magicEnergy, ui::CYAN) << "\n";
+}
+
 void Combat::skipTurn(Caster &caster) {
     caster.isGuarding = true;
-    enqueue(Q, caster.name + " skips, saves energy and guards.");
+    enqueue(Q, tag(caster) + " skips\n          saves energy and guards.");
 
     // Skip dua kali beruntun artinya dua-duanya lagi nahan, kasih regen gede
     if (++skipStreak == 2) {
         restoreEnergy(player, STALEMATE_REGEN);
         restoreEnergy(enemy, STALEMATE_REGEN);
-        enqueue(Q, "Both sides held back! Each recovers up to " + to_string(STALEMATE_REGEN) + " Magic Energy.");
+        enqueue(Q, ui::paint(ui::CYAN, "Both sides held back! Each recovers up to " + ui::num(STALEMATE_REGEN) + " Magic Energy."));
         skipStreak = 0;
     }
 }
@@ -134,30 +163,45 @@ bool Combat::selectSpell(const bool isFinalCounter) {
 
     while (isRunning) {
         clearTerminal();
-        printQueue(Q, isNewTurn);
+        ui::title("BATTLE LOG");
+        cout << "\n";
+        // Cukup ~2 ronde terakhir, log lengkapnya muncul di battle result
+        printQueue(Q, isNewTurn, 4);
         isNewTurn = false;
+
+        ui::section("STATUS");
+        printStatus(player, false);
+        cout << "\n";
+        printStatus(enemy, true);
         if (isFinalCounter) {
-            cout << "!! " << enemy.name << "'s spell will finish you. Last counter! !!\n" << endl;
+            cout << "\n" << ui::BOLD
+                 << ui::paint(ui::RED, "!! " + enemy.name + "'s spell will finish you. Last counter! !!") << "\n";
         }
-        cout << player.name << " (You) HP: " << player.hp << " | DEF: " << player.def << " | Magic Energy: " << player.magicEnergy
-             << (player.isGuarding ? " [Guard]" : "") << "\n"
-             << enemy.name << " (Enemy) HP: " << enemy.hp << " | DEF: " << enemy.def << " | Magic Energy: " << enemy.magicEnergy
-             << (enemy.isGuarding ? " [Guard]" : "") << "\n"
-             << "\n== Pick Your Spell ==" << endl;
+
+        ui::section("PICK YOUR SPELL");
         const auto playerNode = findCaster(casterList, player.id);
-        printMagicSpellFromCaster(playerNode);
+        printMagicSpellFromCaster(playerNode, player.magicEnergy, player.magicProficiency, showDetails);
         const uint skipOption = countCasterSpells(playerNode) + 1;
-        cout << skipOption << ". Skip turn (save energy, +15% damage reduction)" << endl;
-        cout << "\n0. Abort Battle" << endl;
+        const uint detailOption = skipOption + 1;
+        cout << "\n" << ui::padLeft(to_string(skipOption), 3) << "  Skip turn (save energy, +15% damage reduction)\n"
+             << ui::padLeft(to_string(detailOption), 3) << "  " << (showDetails ? "Hide" : "Show")
+             << " spell descriptions\n"
+             << "  0  Abort battle\n";
         if (!error.empty()) {
-            cout << "\n" << error << "\n" << endl;
+            ui::error(error);
             error.clear();
         }
+        cout << "\n";
 
         const uint selection = readUint("> Select Spell : ");
 
         if (selection == 0) {
             isRunning = false;
+            continue;
+        }
+
+        if (selection == detailOption) {
+            showDetails = !showDetails;
             continue;
         }
 
@@ -306,20 +350,18 @@ bool Combat::resolveAttacks(const bool isCounter) {
         const int hpLost = static_cast<int>(target.hp) - static_cast<int>(finalHP);
         target.hp = finalHP;
 
-        string log = caster.name + " casted " + spell.name + "! ";
-
-        if (totalDamage >= 0) {
-            log += "Dealt " + to_string(hpLost) + " damage to ";
-        } else {
-            log += "Restored " + to_string(-hpLost) + " HP to ";
-        }
-
-        if (&caster != &target) { // bandingin objek, nama bisa aja kembar (mirror match)
-            log += target.name + ".";
-        } else {
-            log += "themselves.";
-        }
-        enqueue(Q, log);
+        const bool isHeal = totalDamage < 0;
+        const string amount = isHeal ? ui::paint(ui::GREEN, "+" + ui::num(-hpLost) + " HP")
+                                     : ui::paint(ui::YELLOW, "-" + ui::num(hpLost) + " HP");
+        // bandingin objek, nama bisa aja kembar (mirror match)
+        const string targetName = &caster == &target ? "self" : &target == &enemy ? "enemy" : "you";
+        const string log = tag(caster) + " casts " + ui::BOLD + spell.name + ui::RESET
+                           + "\n          -> " + amount + " to " + targetName;
+        const char *sfx = spell.atk < 0          ? HEAL_SFX
+                          : spell.proficiency == 1 ? LIGHT_SFX
+                          : spell.proficiency == 2 ? MEDIUM_SFX
+                                                   : HEAVY_SFX;
+        enqueue(Q, log, sfx);
     }
 
     spellQueueSize = 0;

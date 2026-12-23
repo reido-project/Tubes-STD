@@ -37,7 +37,7 @@ if (WIN32)
     # Semua MP3 ditanam ke .exe lewat assets.rc
     enable_language(RC)
     target_sources(Strukdat PRIVATE assets.rc)
-    file(GLOB MUSIC_FILES ${CMAKE_SOURCE_DIR}/assets/*.mp3)
+    file(GLOB_RECURSE MUSIC_FILES ${CMAKE_SOURCE_DIR}/assets/*.mp3)
     set_source_files_properties(assets.rc PROPERTIES OBJECT_DEPENDS "${MUSIC_FILES}")
 
     # Static link biar gak minta DLL tambahan di komputer lain
@@ -46,6 +46,15 @@ if (WIN32)
     else ()
         target_link_options(Strukdat PRIVATE -static)
     endif ()
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # MP3 ditanam lewat .incbin di audio.cpp, compile ulang kalau lagunya ganti
+    file(GLOB_RECURSE MUSIC_FILES ${CMAKE_SOURCE_DIR}/assets/*.mp3)
+    set_source_files_properties(src/util/audio.cpp PROPERTIES
+            COMPILE_DEFINITIONS ASSET_ROOT="${CMAKE_SOURCE_DIR}/"
+            OBJECT_DEPENDS "${MUSIC_FILES}")
+
+    # libstdc++ ikut dibawa. glibc & ALSA/PulseAudio tetep pake punya sistem
+    target_link_options(Strukdat PRIVATE -static-libstdc++ -static-libgcc)
 else ()
     target_compile_definitions(Strukdat PRIVATE ASSET_ROOT="${CMAKE_SOURCE_DIR}/")
 

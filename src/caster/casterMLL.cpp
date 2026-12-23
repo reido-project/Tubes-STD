@@ -1,4 +1,5 @@
 #include "header/MLL.hpp"
+#include "../util/header/ui.hpp"
 
 void createCasterList(CasterList &L) {
     L.first = nullptr;
@@ -119,8 +120,26 @@ void printAllCasters(const CasterList &L, const uint playerID, const uint enemyI
         return;
     }
 
+    cout << "\n" << ui::BOLD << " ID  " << ui::padRight("Name", 28) << ui::padLeft("HP", 7) << ui::padLeft("DEF", 6)
+         << ui::padLeft("Energy", 11) << ui::padLeft("Prof", 6) << ui::RESET << "\n";
+    cout << ui::paint(ui::DIM, string(ui::WIDTH, '-')) << "\n";
+
     while (current != nullptr) {
-        printCaster(current, playerID, enemyID);
+        const Caster &c = current->info;
+        cout << ui::paint(ui::YELLOW, ui::padLeft(std::to_string(c.id), 3)) << "  " << ui::padRight(c.name, 28)
+             << ui::padLeft(ui::num(c.hp), 7) << ui::padLeft(ui::num(c.def), 6)
+             << ui::padLeft(ui::num(c.magicEnergy), 11) << ui::padLeft(std::to_string(c.magicProficiency), 6) << "\n";
+        // Mirror match boleh, jadi satu caster bisa dapet dua label
+        if (c.id == playerID || c.id == enemyID) {
+            cout << "     ";
+            if (c.id == playerID) {
+                cout << ui::paint(ui::GREEN, "^ PLAYER ");
+            }
+            if (c.id == enemyID) {
+                cout << ui::paint(ui::RED, "^ ENEMY");
+            }
+            cout << "\n";
+        }
         current = current->next;
     }
 }
@@ -332,23 +351,31 @@ void printCasterSpell(casterSpellAdr casterSpell) {
     }
 }
 
-void printMagicSpellFromCaster(casterAdr caster) {
+void printMagicSpellFromCaster(casterAdr caster, const uint energy, const uint proficiency, const bool showDetails) {
     if (caster == nullptr) {
         return;
     }
+
+    cout << ui::BOLD << "  #  " << ui::padRight("Spell", 18) << ui::padLeft("Cost", 9) << "  "
+         << ui::padRight("Effect", 12) << "Prof" << ui::RESET << "\n";
 
     // Sengaja nomor urut, bukan ID spell. findMagicSpell nyarinya juga pake urutan
     uint number = 1;
     casterSpellAdr current = caster->spells;
     while (current != nullptr) {
         const MagicSpell &spell = current->info;
+        const bool isHeal = spell.atk < 0;
+        const char *problem = spell.proficiency > proficiency ? "  low prof" : spell.cost > energy ? "  no energy" : "";
+        const bool isUsable = *problem == '\0';
+        const string effect = ui::padRight((isHeal ? "HEAL " : "DMG  ") + ui::num(isHeal ? -spell.atk : spell.atk), 12);
 
-        cout << number << ". " << spell.name << " - " << spell.description << "\n"
-             << "        Min.Proficiency: " << spell.proficiency << " | Cost: " << spell.cost << " | ";
-        if (spell.atk < 0) {
-            cout << "Restores " << -spell.atk << " HP" << endl;
-        } else {
-            cout << "Deals " << spell.atk << " damage" << endl;
+        // Spell yang gak bisa dipake diredupin satu baris penuh
+        cout << (isUsable ? "" : ui::DIM) << ui::padLeft(std::to_string(number), 3) << "  "
+             << ui::padRight(spell.name, 18) << ui::padLeft(ui::num(spell.cost), 9) << "  "
+             << (isUsable ? ui::paint(isHeal ? ui::GREEN : ui::YELLOW, effect) : effect)
+             << spell.proficiency << problem << ui::RESET << "\n";
+        if (showDetails) {
+            cout << ui::paint(ui::DIM, "     " + spell.description) << "\n\n";
         }
 
         current = current->next;

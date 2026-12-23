@@ -123,6 +123,7 @@ static void seedCasters(CasterList &casters, const List &magicList) {
 }
 
 int main() {
+    enableColors();
     initAudio();
 
     List magicList{nullptr};

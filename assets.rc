@@ -1,7 +1,14 @@
+IDI_ICON1 ICON "assets/icon.ico"
+
 // MP3 yang ditanam ke dalam .exe
-MENU_MP3     RCDATA "assets/menu.mp3"
-CREATION_MP3 RCDATA "assets/creation.mp3"
-BATTLE_MP3   RCDATA "assets/battle.mp3"
-WIN_MP3      RCDATA "assets/win.mp3"
-LOSE_MP3     RCDATA "assets/lose.mp3"
-DRAW_MP3     RCDATA "assets/draw.mp3"
+MENU_MP3     RCDATA "assets/soundtrack/menu.mp3"
+CREATION_MP3 RCDATA "assets/soundtrack/creation.mp3"
+BATTLE_MP3   RCDATA "assets/soundtrack/battle.mp3"
+WIN_MP3      RCDATA "assets/soundtrack/win.mp3"
+LOSE_MP3     RCDATA "assets/soundtrack/lose.mp3"
+DRAW_MP3     RCDATA "assets/soundtrack/draw.mp3"
+
+HEAL_SFX   RCDATA "assets/sfx/heal.mp3"
+LIGHT_SFX  RCDATA "assets/sfx/light.mp3"
+MEDIUM_SFX RCDATA "assets/sfx/medium.mp3"
+HEAVY_SFX  RCDATA "assets/sfx/heavy.mp3"

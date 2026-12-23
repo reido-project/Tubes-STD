@@ -55,6 +55,6 @@ casterSpellAdr findMagicSpell(const CasterList &L, uint casterID, uint selection
 uint countCasterSpells(casterAdr caster);
 void printCasterSpell(casterSpellAdr casterSpell);
 void printCasterSet(casterAdr caster);
-void printMagicSpellFromCaster(casterAdr caster);
+void printMagicSpellFromCaster(casterAdr caster, uint energy, uint proficiency, bool showDetails);
 
 #endif //STRUKDAT_CASTER_MLL_HPP

@@ -7,6 +7,7 @@
 #include "header/combat.hpp"
 #include "../../util/header/input.hpp"
 #include "../../util/header/util.hpp"
+#include "../../util/header/ui.hpp"
 
 CombatMenu::CombatMenu(CasterList &casterList) : casterList(casterList) {}
 
@@ -15,25 +16,22 @@ void CombatMenu::showCombatMenu() {
     string error;
     while (isRunning) {
         clearTerminal();
-        cout << "=== Combat Menu ===";
-        cout << "\n  1. Select Player";
-        if (playerID > 0) {
-            if (const auto result = findCaster(casterList, playerID); result != nullptr) {
-                cout << " - Selected: " << result->info.name;
-            }
-        }
-        cout << "\n  2. Select Enemy";
-        if (enemyID > 0) {
-            if (const auto result = findCaster(casterList, enemyID); result != nullptr) {
-                cout << " - Selected: " << result->info.name;
-            }
-        }
-        cout << "\n  3. Start Battle" << "\n  0. Return";
-        cout << "\n";
+        ui::title("COMBAT MENU");
+        const auto pick = [this](const uint id, const char *color) {
+            const auto result = id > 0 ? findCaster(casterList, id) : nullptr;
+            return result != nullptr ? ui::paint(color, result->info.name) : ui::paint(ui::DIM, "(not selected)");
+        };
+        cout << "\n   PLAYER : " << pick(playerID, ui::GREEN)
+             << "\n   ENEMY  : " << pick(enemyID, ui::RED) << "\n\n"
+             << "   1. Select Player\n"
+             << "   2. Select Enemy\n"
+             << "   3. Start Battle\n"
+             << "   0. Return\n";
         if (!error.empty()) {
-            cout << "\n" << error << "\n" << endl;
+            ui::error(error);
             error.clear();
         }
+        cout << "\n";
 
         switch (readUint("> Select: ")) {
         case 1:
@@ -64,13 +62,14 @@ void CombatMenu::selectPlayer() {
     while (isRunning) {
         clearTerminal();
 
-        cout << "=== Player Selection Menu ===" << endl;
+        ui::title("SELECT YOUR CASTER");
         printAllCasters(casterList, playerID, enemyID);
 
         if (!error.empty()) {
-            cout << "\n" << error << "\n" << endl;
+            ui::error(error);
             error.clear();
         }
+        cout << "\n";
 
         const uint selectedPlayer = readUint("> Select Player: ");
 
@@ -89,13 +88,14 @@ void CombatMenu::selectEnemy() {
     while (isRunning) {
         clearTerminal();
 
-        cout << "=== Enemy Selection Menu ===" << endl;
+        ui::title("SELECT THE ENEMY");
         printAllCasters(casterList, playerID, enemyID);
 
         if (!error.empty()) {
-            cout << "\n" << error << "\n" << endl;
+            ui::error(error);
             error.clear();
         }
+        cout << "\n";
 
         const uint selectedPlayer = readUint("> Select Enemy: ");
 

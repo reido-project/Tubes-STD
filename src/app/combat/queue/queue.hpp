@@ -16,6 +16,7 @@ struct ElmQueue {
     string info;
     address next;
     address prev;
+    const char *sfx; // nullptr = entry tanpa suara
 };
 
 struct Queue {
@@ -23,8 +24,8 @@ struct Queue {
     address last = nullptr;
 };
 
-void enqueue(Queue &Q, const string &info);
+void enqueue(Queue &Q, const string &info, const char *sfx = nullptr);
 string dequeue(Queue &Q);
-void printQueue(const Queue &Q, bool delayLast = false);
+void printQueue(const Queue &Q, bool delayLast = false, int maxEntries = 0); // 0 = semua
 
 #endif //STRUKDAT_QUEUE_HPP

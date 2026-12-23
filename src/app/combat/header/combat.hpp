@@ -35,11 +35,14 @@ private:
 
     bool isPlayerTurn = true;
     int skipStreak = 0;
+    bool showDetails = false; // deskripsi spell, default disembunyiin biar gak padat
 
     bool selectSpell(bool isFinalCounter = false);
     bool autoSelectSpell();
     void restoreEnergy(Caster &caster, uint amount) const;
     void skipTurn(Caster &caster);
+    void printStatus(const Caster &caster, bool isEnemy) const;
+    string tag(const Caster &caster) const;
     bool resolveAttacks(bool isCounter);
     int calculateDamage(const MagicSpell &spell, const Caster &target) const;
 

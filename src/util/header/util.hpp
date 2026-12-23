@@ -11,5 +11,6 @@ using std::cout;
 using std::flush;
 
 void clearTerminal();
+void enableColors();
 
 #endif //STRUKDAT_UTIL_HPP
