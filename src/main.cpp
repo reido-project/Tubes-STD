@@ -94,9 +94,9 @@ static void seedCasters(CasterList &casters, const List &magicList) {
     // Urutan field: name, HP, DEF, magic energy, proficiency, magic types, spells
     // Lore: kapasitas energy ngikut proficiency. Dyranzer pengecualian kuatnya: bukan dari energy, tapi fisik & Space
     const CasterSeed seeds[] = {
-        {"Reido von Ophelius", 4200, 110, 440000, 3, {2, 4}, {7, 8, 9, 10, 11, 12, 19, 20, 21, 22, 23}},
-        {"Apocryptia von Ophelius", 4100, 100, 440000, 3, {4, 5}, {19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}},
-        {"Dyranzer von Ophelius", 5400, 260, 350000, 2, {6}, {31, 32, 33, 34, 36}},
+        {"Reido von Nommaire", 4200, 110, 440000, 3, {2, 4}, {7, 8, 9, 10, 11, 12, 19, 20, 21, 22, 23}},
+        {"Apocryptia von Provilis", 4100, 100, 440000, 3, {4, 5}, {19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}},
+        {"Dyranzer von Suilope", 5400, 260, 350000, 2, {6}, {31, 32, 33, 34, 36}},
         {"Roto von Calystria", 4500, 100, 400000, 3, {3, 1}, {13, 14, 15, 16, 17, 18, 1, 2, 3, 4, 5}},
         {"Randel Astelier", 3000, 75, 260000, 2, {2}, {7, 8, 9, 10, 12}}
     };
