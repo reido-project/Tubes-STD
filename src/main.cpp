@@ -150,11 +150,12 @@ int main() {
           | $$
           |__/
 )"<< endl;
-        cout << "1. Create Character\n2. Combat\n0. Exit\n";
+        cout << "1. Create Character\n2. Combat\n3. Delete Character\n0. Exit\n";
         const uint choice = readUint("> Select: ");
         if (choice == 0) break;
         if (choice == 1) createCharacter(casters, magicList);
         if (choice == 2) combat.showCombatMenu();
+        if (choice == 3) combat.clearSelection(deleteCharacter(casters));
     }
 
     while (casters.first != nullptr) {

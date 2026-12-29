@@ -115,3 +115,15 @@ void CombatMenu::startBattle() const {
     Combat battle(casterList);
     battle.run(playerID, enemyID);
 }
+
+void CombatMenu::clearSelection(const uint id) {
+    if (id == 0) {
+        return;
+    }
+    if (playerID == id) {
+        playerID = 0;
+    }
+    if (enemyID == id) {
+        enemyID = 0;
+    }
+}

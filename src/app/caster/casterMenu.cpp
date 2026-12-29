@@ -346,3 +346,47 @@ casterAdr createCharacter(CasterList &casterList, const List &magicList) {
     cin.get();
     return newCaster;
 }
+
+uint deleteCharacter(CasterList &casterList) {
+    if (casterList.first == nullptr) {
+        clearTerminal();
+        cout << "=== Delete Character ===" << endl;
+        cout << "Belum ada caster." << endl;
+        cout << "\nPress [Enter] to Return..." << endl;
+        cin.get();
+        return 0;
+    }
+
+    string message;
+    while (true) {
+        clearTerminal();
+        cout << "=== Delete Character ===" << endl;
+        printAllCasters(casterList);
+        cout << "\n0. Cancel" << endl;
+
+        if (!message.empty()) {
+            cout << "\n" << message << endl;
+            message.clear();
+        }
+
+        const uint id = readUint("\n> Input ID to Delete (0 to cancel): ");
+        if (id == 0) {
+            return 0;
+        }
+
+        const casterAdr target = findCaster(casterList, id);
+        if (target == nullptr) {
+            message = "ID caster tidak ditemukan.";
+            continue;
+        }
+
+        const string deletedName = target->info.name;
+        deleteCaster(casterList, id);
+
+        clearTerminal();
+        cout << "Character \"" << deletedName << "\" berhasil dihapus!" << endl;
+        cout << "\nPress [Enter] to Return..." << endl;
+        cin.get();
+        return id;
+    }
+}

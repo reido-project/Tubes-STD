@@ -25,6 +25,7 @@ public:
     void selectPlayer();
     void selectEnemy();
     void startBattle() const;
+    void clearSelection(uint id);
 };
 
 #endif //STRUKDAT_COMBATMENU_HPP
